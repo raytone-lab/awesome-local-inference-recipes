@@ -200564,7 +200564,7 @@
     "date": "2026-12-04",
     "measured_by": "luw2026",
     "metric": "X 帖（2026-12-04，@luw2026）：在 128GB 的 M1 Ultra 上跑通 552B 的 jasontitus 开源 Looped DeepSeek-V4.1-Flash；编程任务解码 13.45 作主值；700 字长文为 10.8；作者写初代默认只有 3.2。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：帖子没写上下文、运行次数和同时处理的请求数；模型是社区的循环（Looped）变体，不是原版。",
-    "metric_en": "X post (2026-12-04, @luw2026): the open-source Looped DeepSeek-V4.1-Flash by jasontitus (552B) run on a 128GB M1 Ultra. the decode on a coding task, 13.45, is the headline; a 700-word essay gives 10.8; the author says the first default setup managed only 3.2. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the post does not state the context, run count or number of simultaneous requests; the model is a community looped variant, not the original.",
+    "metric_en": "X post (2026-12-04, @luw2026): the open-source Looped DeepSeek-V4.1-Flash by jasontitus (552B) run on a 128GB M1 Ultra. the decode on a coding task, 13.45, is the headline; a 700-character (Chinese) essay gives 10.8; the author says the first default setup managed only 3.2. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the post does not state the context, run count or number of simultaneous requests; the model is a community looped variant, not the original.",
     "tok_s": 13.45,
     "concurrency": "未写",
     "source_note": "X 帖，测试者本人；无逐次原始数据",
