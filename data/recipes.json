@@ -120609,9 +120609,7 @@
       "engine_note": "Strata 0.2.25 package (engine strata-inkling 0.1.73)"
     },
     "model_family": "Inkling",
-    "tags": [
-      "speculative"
-    ],
+    "tags": [],
     "source_id": "src-5571c4d665"
   },
   {
@@ -120710,9 +120708,7 @@
       "engine_note": "Strata 0.2.25 package (engine strata-inkling 0.1.73)"
     },
     "model_family": "Inkling",
-    "tags": [
-      "speculative"
-    ],
+    "tags": [],
     "source_id": "src-5571c4d665"
   },
   {
@@ -155750,7 +155746,6 @@
       "2bit",
       "3bit",
       "4bit",
-      "speculative",
       "offload"
     ],
     "source_id": "src-5b7fdf04bc"
@@ -156100,8 +156095,8 @@
     "source_level": "宣称",
     "date": "2026-12-04",
     "measured_by": "casual_joker",
-    "metric": "X 帖（2026-12-04，@casual_joker（引擎方））：inkling-2-mini-magneto v0.4.3 的发布帖，一张 Radeon AI PRO R9700，Morrowmake 的 FITQ 2.89 bpw（10.1 GB）；关投机的普通解码 92.4 作主值（帖子写比上一版 +30.9%）；开原生 DFlash2-6.00bpw 时 HTTP 解码 166.2、135.2、152.5、130.2，GSM8K 224.9；16K 冷 HTTP 预填充 5,459 和 5,535；c=16 的 HTTP 合计 297.2，两张 R9700 DP=2 时 c=16 合计 443.7；FITQ 4.70 bpw（15.9 GB）的 GSM8K 为 176.9。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：作者是引擎作者；帖子没写上下文和提示内容；这一次写明了权重（FITQ 2.89 bpw），上一版的帖子没写。 按规则 8 记在同一行的旧值（原行，2026-12-03 的 https://x.com/casual_joker/status/2128477811941703829 ）：X 帖（2026-12-03，@casual_joker（引擎方））：v0.3.0 发布帖，冷启动 HTTP 基准；不加速的普通解码；普通解码 101.9 作主值（spec=off）；32K 上下文 109.7（WHT-Q4 KV）；4K 预填充 6,349；两张 R9700 DP=2 的 16 路批量合计 434.8。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：作者是引擎作者；v0.3.0 帖没写权重和量化（v0.1.0 帖写 EXL3 2.49 bpw）、提示内容和同时处理的请求数；同帖 GSM8K-25 为 191.6（含投机，25/25 全对）；同作者同一台机器同一个引擎早先的 v0.1.0 帖（2026-12-03 05:03，@casual_joker）给的是 c=1 冷启动解码 149.6（带 QAT DFlash2 投机，峰值 369.4）、32K 处 92、GSM8K 96% 为 178.4，按规则 8 并入这一行作旧版对照；两个帖子里的解码设置不同（旧的带投机，新的关投机）。",
-    "metric_en": "X post (2026-12-04, @casual_joker (engine team)): the launch post of inkling-2-mini-magneto v0.4.3, one Radeon AI PRO R9700, Morrowmake FITQ 2.89 bpw (10.1 GB); the plain decode with speculation off, 92.4, is the headline (the post says +30.9% on the previous version); with native DFlash2-6.00bpw on, HTTP decode is 166.2, 135.2, 152.5 and 130.2 and GSM8K is 224.9; cold HTTP prefill at 16K is 5,459 and 5,535; HTTP at c=16 totals 297.2 and two R9700 with DP=2 total 443.7 at c=16; FITQ 4.70 bpw (15.9 GB) gives 176.9 on GSM8K. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the author is the engine author; the post does not state the context or prompt contents; this post names the weights (FITQ 2.89 bpw) which the previous version's post did not. Older values kept on this row under rule 8 (the original row, of 2026-12-03, https://x.com/casual_joker/status/2128477811941703829 ): X post (2026-12-03, @casual_joker (engine team)): the v0.3.0 release post, cold HTTP benchmarks; plain decode with acceleration off. Plain decode of 101.9 is the headline (spec=off); at a 32K context 109.7 (WHT-Q4 KV); 4K prefill is 6,349; a 16-stream batch on two R9700 cards with DP=2 gives 434.8 in total. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the author is the engine author; the v0.3.0 post does not state the weights and quantization (the v0.1.0 post says EXL3 2.49 bpw), prompt content or number of simultaneous requests; in the same post GSM8K-25 gives 191.6 (with speculation, 25/25 correct); the earlier v0.1.0 post of the same author on the same machine with the same engine (2026-12-03 05:03, @casual_joker) gave a c=1 cold decode of 149.6 (with QAT DFlash2 speculation, peak 369.4), 92 at 32K and 178.4 for 96% GSM8K, folded into this row under rule 8 for comparison; the decode settings of the two posts differ (the older one with speculation, the newer one with it off).",
+    "metric": "X 帖（2026-12-04，@casual_joker（引擎方））：inkling-2-mini-magneto v0.4.3 的发布帖，一张 Radeon AI PRO R9700，Morrowmake 的 FITQ 2.89 bpw（10.1 GB）；关投机的普通解码 92.4 作主值（帖子写比上一版 +30.9%）；16K 冷 HTTP 预填充 5,459 和 5,535；c=16 的 HTTP 合计 297.2，两张 R9700 DP=2 时 c=16 合计 443.7；FITQ 4.70 bpw（15.9 GB）的 GSM8K 为 176.9。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：作者是引擎作者；开原生 DFlash2-6.00bpw 时 HTTP 解码 166.2、135.2、152.5、130.2，GSM8K 224.9，放在这里不作主值；帖子没写上下文和提示内容；这一次写明了权重（FITQ 2.89 bpw），上一版的帖子没写。 按规则 8 记在同一行的旧值（原行，2026-12-03 的 https://x.com/casual_joker/status/2128477811941703829 ）：X 帖（2026-12-03，@casual_joker（引擎方））：v0.3.0 发布帖，冷启动 HTTP 基准；不加速的普通解码；普通解码 101.9 作主值（spec=off）；32K 上下文 109.7（WHT-Q4 KV）；4K 预填充 6,349；两张 R9700 DP=2 的 16 路批量合计 434.8。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：作者是引擎作者；v0.3.0 帖没写权重和量化（v0.1.0 帖写 EXL3 2.49 bpw）、提示内容和同时处理的请求数；同帖 GSM8K-25 为 191.6（含投机，25/25 全对）；同作者同一台机器同一个引擎早先的 v0.1.0 帖（2026-12-03 05:03，@casual_joker）给的是 c=1 冷启动解码 149.6（带 QAT DFlash2 投机，峰值 369.4）、32K 处 92、GSM8K 96% 为 178.4，按规则 8 并入这一行作旧版对照；两个帖子里的解码设置不同（旧的带投机，新的关投机）。",
+    "metric_en": "X post (2026-12-04, @casual_joker (engine team)): the launch post of inkling-2-mini-magneto v0.4.3, one Radeon AI PRO R9700, Morrowmake FITQ 2.89 bpw (10.1 GB); the plain decode with speculation off, 92.4, is the headline (the post says +30.9% on the previous version); cold HTTP prefill at 16K is 5,459 and 5,535; HTTP at c=16 totals 297.2 and two R9700 with DP=2 total 443.7 at c=16; FITQ 4.70 bpw (15.9 GB) gives 176.9 on GSM8K. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the author is the engine author; with native DFlash2-6.00bpw on, HTTP decode is 166.2, 135.2, 152.5 and 130.2 and GSM8K is 224.9, kept here and not taken as the headline; the post does not state the context or prompt contents; this post names the weights (FITQ 2.89 bpw) which the previous version's post did not. Older values kept on this row under rule 8 (the original row, of 2026-12-03, https://x.com/casual_joker/status/2128477811941703829 ): X post (2026-12-03, @casual_joker (engine team)): the v0.3.0 release post, cold HTTP benchmarks; plain decode with acceleration off. Plain decode of 101.9 is the headline (spec=off); at a 32K context 109.7 (WHT-Q4 KV); 4K prefill is 6,349; a 16-stream batch on two R9700 cards with DP=2 gives 434.8 in total. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the author is the engine author; the v0.3.0 post does not state the weights and quantization (the v0.1.0 post says EXL3 2.49 bpw), prompt content or number of simultaneous requests; in the same post GSM8K-25 gives 191.6 (with speculation, 25/25 correct); the earlier v0.1.0 post of the same author on the same machine with the same engine (2026-12-03 05:03, @casual_joker) gave a c=1 cold decode of 149.6 (with QAT DFlash2 speculation, peak 369.4), 92 at 32K and 178.4 for 96% GSM8K, folded into this row under rule 8 for comparison; the decode settings of the two posts differ (the older one with speculation, the newer one with it off).",
     "tok_s": 92.4,
     "concurrency": "未写",
     "source_note": "X 帖，测试者本人；无逐次原始数据",
@@ -156115,8 +156110,7 @@
     },
     "model_family": "Inkling",
     "tags": [
-      "2bit",
-      "speculative"
+      "2bit"
     ],
     "source_id": "src-7587d2173c"
   },
@@ -199243,9 +199237,7 @@
       "engine_note": "Strata 0.2.25 package (engine strata-inkling 0.1.73)"
     },
     "model_family": "Inkling",
-    "tags": [
-      "speculative"
-    ],
+    "tags": [],
     "source_id": "src-5571c4d665"
   },
   {
@@ -199278,9 +199270,7 @@
       "engine_note": "Strata 0.2.25 package (engine strata-inkling 0.1.73)"
     },
     "model_family": "Inkling",
-    "tags": [
-      "speculative"
-    ],
+    "tags": [],
     "source_id": "src-5571c4d665"
   },
   {
@@ -199314,8 +199304,7 @@
     },
     "model_family": "Inkling",
     "tags": [
-      "4bit",
-      "speculative"
+      "4bit"
     ],
     "source_id": "src-5571c4d665"
   },
@@ -199349,9 +199338,7 @@
       "engine_note": "Strata 0.2.25 package (engine strata-inkling 0.1.73)"
     },
     "model_family": "Inkling",
-    "tags": [
-      "speculative"
-    ],
+    "tags": [],
     "source_id": "src-5571c4d665"
   },
   {
@@ -199385,8 +199372,7 @@
     },
     "model_family": "Inkling",
     "tags": [
-      "4bit",
-      "speculative"
+      "4bit"
     ],
     "source_id": "src-5571c4d665"
   },
@@ -199420,9 +199406,7 @@
       "engine_note": "Strata 0.2.25 package (engine strata-inkling 0.1.73)"
     },
     "model_family": "Inkling",
-    "tags": [
-      "speculative"
-    ],
+    "tags": [],
     "source_id": "src-5571c4d665"
   },
   {
@@ -199455,9 +199439,7 @@
       "engine_note": "Strata 0.2.25 package (engine strata-inkling 0.1.73)"
     },
     "model_family": "Inkling",
-    "tags": [
-      "speculative"
-    ],
+    "tags": [],
     "source_id": "src-5571c4d665"
   },
   {
@@ -199908,8 +199890,8 @@
     "source_level": "宣称",
     "date": "2026-12-03",
     "measured_by": "Potential-Custard949",
-    "metric": "Reddit 帖（2026-12-03，u/Potential-Custard949）：r/LocalLLM：客户端流式计时，关提示缓存，提示里用随机填充让每个请求真的做预填充，输出 512 token，温度 1.0，取中位；短提示的解码 50.4 作主值（2K 为 46.8，8K 为 45，32K 为 38.9）；开 DSpark 草稿时为 63.2、57.4、56.8、46.9；预填充 2K 为 2,186、32K 为 2,000；4 路流同时跑时开不开草稿都差不多（合计 103 和 81）。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：帖子没写同时处理的请求数（另说 4 路流是单独测的）；作者说 Loom 官方表里的对比 llama.cpp 只有 15.7，他在同一个文件上测到 25.8-26.5。",
-    "metric_en": "Reddit post (2026-12-03, u/Potential-Custard949): r/LocalLLM: client-side streaming timing, prompt cache off, random filler so every request really prefills, 512 output tokens, temperature 1.0, medians. the short-prompt decode of 50.4 is the headline (46.8 at 2K, 45 at 8K, 38.9 at 32K); with the DSpark drafter it is 63.2, 57.4, 56.8 and 46.9; prefill is 2,186 at 2K and 2,000 at 32K; with four streams running at once the drafter makes no difference (103 and 81 aggregate). Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the post does not state the number of simultaneous requests (it says a four-stream test was run separately); the author says the Loom official table compares against a llama.cpp run at 15.7 while he measured 25.8-26.5 on the same file.",
+    "metric": "Reddit 帖（2026-12-03，u/Potential-Custard949）：r/LocalLLM：客户端流式计时，关提示缓存，提示里用随机填充让每个请求真的做预填充，输出 512 token，温度 1.0，取中位；短提示的解码 50.4 作主值（2K 为 46.8，8K 为 45，32K 为 38.9）；预填充 2K 为 2,186、32K 为 2,000。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：开 DSpark 草稿时为 63.2、57.4、56.8、46.9，4 路流同时跑时开不开草稿都差不多（合计 103 和 81），这些放在这里不作主值；帖子没写同时处理的请求数（另说 4 路流是单独测的）；作者说 Loom 官方表里的对比 llama.cpp 只有 15.7，他在同一个文件上测到 25.8-26.5。",
+    "metric_en": "Reddit post (2026-12-03, u/Potential-Custard949): r/LocalLLM: client-side streaming timing, prompt cache off, random filler so every request really prefills, 512 output tokens, temperature 1.0, medians. the short-prompt decode of 50.4 is the headline (46.8 at 2K, 45 at 8K, 38.9 at 32K); prefill is 2,186 at 2K and 2,000 at 32K. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: with the DSpark drafter it is 63.2, 57.4, 56.8 and 46.9, and with four streams at once the drafter makes no difference (103 and 81 aggregate), kept here and not taken as the headline; the post does not state the number of simultaneous requests (it says a four-stream test was run separately); the author says the Loom official table compares against a llama.cpp run at 15.7 while he measured 25.8-26.5 on the same file.",
     "tok_s": 50.4,
     "concurrency": "未写",
     "source_note": "Reddit 帖，测试者本人；无逐次原始数据",
@@ -199923,8 +199905,7 @@
     },
     "model_family": "Inkling",
     "tags": [
-      "4bit",
-      "speculative"
+      "4bit"
     ],
     "source_id": "src-656a441ad6"
   },
@@ -200355,8 +200336,8 @@
     "source_level": "宣称",
     "date": "2026-12-03",
     "measured_by": "SelfHostedSI",
-    "metric": "X 帖（2026-12-03，@SelfHostedSI）：模型 534.11 GiB（MIT），两台 512GB 的 M5 Ultra 通过 Thunderbolt 5 RDMA 分布式运行，只用 rank-0 的内存；32,768 上下文处的原始解码 21.38 作主值；3 层 MTP 在代码任务上为 30.22；44,714 上下文处的预填充 1,191.45。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：作者写明只跑了 1 次，墙上功耗没测；没写量化和同时处理的请求数；这是两台机器的分布式结果。",
-    "metric_en": "X post (2026-12-03, @SelfHostedSI): a 534.11 GiB model (MIT) run across two 512GB M5 Ultra machines over Thunderbolt 5 RDMA, rank-0 RAM only. the raw decode of 21.38 at a 32,768 context is the headline; 3-layer MTP reaches 30.22 on code; prefill is 1,191.45 at a 44,714 context. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the author states one trial only and that wall power was not measured; the quantization and number of simultaneous requests are not stated; this is a two-machine distributed result.",
+    "metric": "X 帖（2026-12-03，@SelfHostedSI）：模型 534.11 GiB（MIT），两台 512GB 的 M5 Ultra 通过 Thunderbolt 5 RDMA 分布式运行，只用 rank-0 的内存；32,768 上下文处的原始解码 21.38 作主值；44,714 上下文处的预填充 1,191.45。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：同帖 3 层 MTP 在代码任务上为 30.22，放在这里不作主值；作者写明只跑了 1 次，墙上功耗没测；没写量化和同时处理的请求数；这是两台机器的分布式结果。",
+    "metric_en": "X post (2026-12-03, @SelfHostedSI): a 534.11 GiB model (MIT) run across two 512GB M5 Ultra machines over Thunderbolt 5 RDMA, rank-0 RAM only. the raw decode of 21.38 at a 32,768 context is the headline; prefill is 1,191.45 at a 44,714 context. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the same post gives 30.22 on code with 3-layer MTP, kept here and not taken as the headline; the author states one trial only and that wall power was not measured; the quantization and number of simultaneous requests are not stated; this is a two-machine distributed result.",
     "tok_s": 21.38,
     "concurrency": "未写",
     "source_note": "X 帖，测试者本人；无逐次原始数据",
@@ -200371,8 +200352,6 @@
     },
     "model_family": "Other",
     "tags": [
-      "speculative",
-      "MTP",
       "multi-GPU"
     ],
     "source_id": "src-dc0f723fd8"
@@ -200508,7 +200487,7 @@
     "source_level": "宣称",
     "date": "2026-12-04",
     "measured_by": "vanchYe",
-    "metric": "X 帖（2026-12-04，@vanchYe）：隔离的 M3 Max 上和自己的日常模型 Inkling-2-Mini oQ8e 对比；这一行取 Qwen4 的 RAM 配置；32K 处的解码 40.4 作主值；PLE 卸载到 SSD 的配置为 49.9（区间 49.9-54.0），内存从 47.64 GiB 降到 30.12 GiB；预填充 16K 为 851、56K 为 910.9。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：帖子没写运行次数和同时处理的请求数；完整协议和 HF 链接在作者的回复里，没有核对；对比的 Inkling 行用的 Splash 版本没写，不收。",
+    "metric": "X 帖（2026-12-04，@vanchYe）：隔离的 M3 Max 上和自己的日常模型 Inkling-2-Mini oQ8e 对比；这一行取 Qwen4 的 RAM 配置；32K 处的解码 40.4 作主值；PLE 放在固态盘上的配置为 49.9（区间 49.9-54.0），内存从 47.64 GiB 降到 30.12 GiB；预填充 16K 为 851、56K 为 910.9。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：帖子没写运行次数和同时处理的请求数；完整协议和 HF 链接在作者的回复里，没有核对；对比的 Inkling 行用的 Splash 版本没写，不收。",
     "metric_en": "X post (2026-12-04, @vanchYe): a head-to-head on an isolated M3 Max against his daily model Inkling-2-Mini oQ8e; the Qwen4 all-in-RAM configuration is taken for this row. the decode at 32K, 40.4, is the headline; the configuration with PLE offloaded to SSD gives 49.9 (range 49.9-54.0) and frees RAM from 47.64 GiB to 30.12 GiB; prefill is 851 at 16K and 910.9 at 56K. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the post does not state the run count or the number of simultaneous requests; the full protocol and HF links are in the author's reply and were not checked; the Inkling comparison line does not state the Splash version and is not taken.",
     "tok_s": 40.4,
     "concurrency": "未写",
@@ -200526,8 +200505,7 @@
     "tags": [
       "MoE",
       "speculative",
-      "MTP",
-      "offload"
+      "MTP"
     ],
     "source_id": "src-1b824c9c78"
   },

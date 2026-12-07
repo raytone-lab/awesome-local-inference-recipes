@@ -66,7 +66,7 @@ def tags(r):
     mq_spec = re.sub(r'MTP\w*', '', mq) if mtp_off else mq
     metric_for_spec = re.sub(r'--draft\s+off', '', metric_for_spec, flags=re.I)
     allf = ' '.join(filter(None, [mq_spec, r['engine'], r.get('engine_note'), metric_for_spec]))
-    allf = re.sub(r'MTP(?:/DFlash)?\s*开关为关|MTP\s*(关|off)|无投机|无草稿(模型)?|不开 MTP|无 ?(?:MTP|DFlash)(?:/(?:MTP|DFlash))*', '', allf, flags=re.I)
+    allf = re.sub(r'MTP(?:/DFlash)?\s*开关为关|MTP\s*(关|off)|无投机|关投机|草稿层关闭|不开草稿|无草稿(模型)?|不开 MTP|无 ?(?:MTP|DFlash)(?:/(?:MTP|DFlash))*', '', allf, flags=re.I)
     # Quant tags describe the weights: ignore KV-cache dtypes and the source precision of a conversion.
     mq_w = re.sub(KV_OR_SOURCE, '', mq, flags=re.I)
     t = [k for k, p in QUANT if re.search(p, mq_w, re.I)]
