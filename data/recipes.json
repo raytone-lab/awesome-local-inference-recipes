@@ -202030,9 +202030,7 @@
     "model_family": "Qwen",
     "tags": [
       "MoE",
-      "long-context",
-      "speculative",
-      "MTP"
+      "long-context"
     ],
     "source_id": "src-9928e67605"
   },
@@ -372212,8 +372210,7 @@
     "tags": [
       "4bit",
       "bf16",
-      "MoE",
-      "speculative"
+      "MoE"
     ],
     "source_id": "src-c37e68ee9c"
   },
