@@ -24,6 +24,8 @@ FAMILIES = [
     (r'MiniCPM', 'MiniCPM'), (r'caveling', 'Caveling'), (r'SenseNova', 'SenseNova'), (r'DaisyRose', 'DaisyRose'),
     # Reached 10 rows under 'Other' (2026-12-04 audit).
     (r'^Ling', 'Ling'), (r'^flint', 'Flint'),
+    # Reached 10 rows under 'Other' (2026-12-07 audit).
+    (r'^Spark-X', 'Spark'), (r'Ministral', 'Ministral'),
 ]
 QUANT = [
     ('1bit', r'1-bit|\b1bit|\bI?Q1_'),
