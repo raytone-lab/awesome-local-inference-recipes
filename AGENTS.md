@@ -7,8 +7,8 @@ Change the data: edit `data/*.json`, then run `python3 scripts/gen_all.py --imag
 - **Scope** ([CONTRIBUTING](CONTRIBUTING.md#scope)): read the source for the machine count (at most 4), power (about 2 kW from at most two ordinary outlets) and switches (at most one). No modded GPU.
 - **Original source only** (rule 7): link the post or page of whoever ran the test, with its numbers. No original source with numbers: do not add.
 - **Source level** (rule 6, [docs/sources.md](docs/sources.md#source-levels)):
-  - 官方: a vendor or big lab, or a credible author of their own engine or recipe (the Strata author in Strata releases), with complete test data.
-  - 实测: the poster ran it and shows a log or screenshot. An author testing their own engine who is not 官方 also needs raw data and reproduction steps. A single public run needs a credible author, unless it is complete tool-written raw records protected by hashes or a pinned commit.
+  - 官方: a vendor or big lab, or the author of their own engine, fork or recipe who has a real following and public credibility (the Strata author in Strata releases), with complete test data.
+  - 实测: the poster ran it and shows a log or screenshot. An author testing their own engine or recipe who is not 官方 also needs raw benchmark data and reproduction steps. A single public run needs a credible author, unless it is complete tool-written raw records protected by hashes or a pinned commit.
   - A pinned commit counts only when it is merged into the default branch (a tag or release that is an ancestor of it), or when the maintainer recomputed the digest and wrote it into the row. An unmerged PR head never counts. A results.json with no hashes and no such commit is 宣称.
   - 宣称: everything else, including incomplete test data (quant, engine version, method, number of requests, whether it fits in VRAM), even from an official author. Add it as 宣称; do not drop it.
   - B, do not add: the source gives only a range for the headline speed, not one value.
