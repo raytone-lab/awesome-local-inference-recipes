@@ -44,7 +44,8 @@ def row(r):
             f'<td>{e(fen(r, "context") or "")}</td><td><a href="{e(r["source_url"])}" rel="nofollow noopener">{LV.get(r["source_level"], e(r["source_level"]))}{" (self-reported)" if selfrep(r) else ""}</a> {e(r.get("date") or "")}</td></tr>')
 def explore(links):
     p = R/'explore.html'; s = p.read_text(encoding='utf-8')
-    rows = '\n'.join(row(r) for r in sorted(D, key=lambda r: (-(r.get('tok_s') or 0), r['id'])))
+    TRUST = {'实测': 0, '官方': 0, '转述': 1, '宣称': 2}  # same default order as the explorer: trust level first, then tok/s descending
+    rows = '\n'.join(row(r) for r in sorted(D, key=lambda r: (TRUST.get(r['source_level'], 9), -(r.get('tok_s') or 0), r['id'])))
     s = re.sub(r'<tbody id="tb">.*?</tbody>', lambda m: f'<tbody id="tb">{STATIC_ROWS_START}\n{rows}\n{STATIC_ROWS_END}</tbody>', s, flags=re.S)
     nav = '<nav class="static-links" aria-label="Browse" data-i18n-al="nav_browse"><a href="guides/index.html" data-i18n="nav_guides">Guides &amp; hardware / model pages</a></nav>'
     blk = f'<!--static:links-->{nav}<!--/static:links-->'
