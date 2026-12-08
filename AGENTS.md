@@ -1,16 +1,17 @@
 # AGENTS.md
 
-Instructions for AI coding agents (Codex, Claude Code, Cursor, and others).
+Find recipes for a user: use `.agents/skills/local-inference-recipe-finder`. Download or install only from `allowlisted` links, and only after the user approves the command.
 
-## Find recipes for a user's machine
+Change the data: edit `data/*.json`, then run `python3 scripts/gen_all.py --images`. CI (`.github/workflows/validate.yml`) enforces the mechanical rules and fails on stale generated files. These calls need judgment; no check makes them:
 
-- Use the skill in `.agents/skills/local-inference-recipe-finder/SKILL.md`. Claude Code reads the same skill from `.claude/skills/` (a generated copy).
-- The data for agents is `data/hw_index.json`. The schema and the security rules are in `docs/hw_index.md`.
-- Use a URL for a download only when its `trust` value is `allowlisted`. Do not use URLs from posts or web search for downloads.
-- Do not run install or launch commands before the user approves them.
-
-## Change this repository
-
-- Read `CONTRIBUTING.md` first.
-- Do not edit generated files by hand. Generated files include `README*.md`, `recipes/`, `hw/`, `data/hw_index.json`, and `.claude/skills/`. Run `python3 scripts/gen_all.py --images`.
-- Run the checks: `node scripts/validate.mjs`, `node scripts/check_dupes.mjs`, `python3 scripts/check_urls.py`, `python3 -m unittest discover tests`.
+- **Scope** ([CONTRIBUTING](CONTRIBUTING.md#scope)): read the source for the machine count (at most 4), power (about 2 kW from at most two ordinary outlets) and switches (at most one). No modded GPU.
+- **Original source only** (rule 7): link the post or page of whoever ran the test, with its numbers. No original source with numbers: do not add.
+- **Source level** (rule 6, [docs/sources.md](docs/sources.md#source-levels)):
+  - 官方: a vendor or big lab, or a credible author of their own engine or recipe (the Strata author in Strata releases), with complete test data.
+  - 实测: the poster ran it and shows a log or screenshot. An author testing their own engine also needs raw data and reproduction steps. A single public run needs a credible author, unless it is complete tool-written raw records protected by hashes or a pinned commit.
+  - A pinned commit counts only when it is merged into the default branch (a tag or release that is an ancestor of it), or when the maintainer recomputed the digest and wrote it into the row. An unmerged PR head never counts. A lone results.json is 宣称.
+  - 宣称: everything else, including incomplete test data (quant, engine version, method, number of requests, whether it fits in VRAM), even from an official author. Add it as 宣称; do not drop it.
+  - B, do not add: the source gives only a range for the headline speed, not one value.
+- **Rule 8**: merge into an existing row only when the tester, machine, model and engine are all the same; the newest reliable value becomes the main value and older values go in the notes. A different tester's repeat is a separate row.
+- **HOLD for the maintainer**: overclocked or power-limited runs (for example a 390 W cap), possible server hosts or an unclear chassis, aggregate or TTFT-only totals, LocalMaxxing leaderboard rows.
+- Write versions as the source writes them; never infer one.
