@@ -6,7 +6,7 @@
 
 ## 硬件
 
-- 1× DGX Spark (DGX Spark)
+- 1× DGX Spark (GB10 / DGX Spark)
 - 参考价格: $6,950（128GB，2026-10-11）
 
 ## 模型

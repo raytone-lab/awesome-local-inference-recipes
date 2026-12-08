@@ -18,7 +18,7 @@ ENGINE_URL = {
  'oMLX':'https://github.com/jundot/omlx','TensorFold':'https://github.com/ashhart/TensorFold','LightX2V':'https://github.com/ModelTC/LightX2V',
  'Halogen':'https://github.com/peonist-ai/halogen-flash-server','ComfyUI':'https://github.com/comfyanonymous/ComfyUI'}
 LV = {'官方':('🏛️ Official','🏛️ 官方','🏛️ 公式'),'实测':('✅ Measured','✅ 实测','✅ 実測'),'转述':('🔁 Relayed','🔁 转述','🔁 伝聞'),'宣称':('📣 Claimed','📣 宣称','📣 主張')}
-HWF_JA = {'NVIDIA 消费级':'NVIDIA コンシューマー','二手数据中心卡':'中古データセンター GPU','其他':'その他'}
+HWF_JA = {'DGX Spark':'GB10 / DGX Spark','NVIDIA 消费级':'NVIDIA コンシューマー','二手数据中心卡':'中古データセンター GPU','其他':'その他'}
 JA = {
  'Source level':'出典レベル','Date':'日付',
  'Numbers come from the source. This repo did not measure them again.':'数値は出典からの引用です。このリポジトリでは再計測していません。',
@@ -42,7 +42,7 @@ def clip_note(s, n=200):
 def switch(base, cur):
     names = [('en','English'),('zh','简体中文'),('ja','日本語')]
     return ' | '.join(f'**{n}**' if k==cur else f'[{n}]({base}{SUF[k]})' for k,n in names)
-HWF = {'NVIDIA 消费级':'NVIDIA consumer','二手数据中心卡':'Used datacenter GPU','其他':'Other'}
+HWF = {'DGX Spark':'GB10 / DGX Spark','NVIDIA 消费级':'NVIDIA consumer','二手数据中心卡':'Used datacenter GPU','其他':'Other'}
 def en(s): return gen_readme.en(s, cjk=gen_readme.CJK_CHAR, strip=' ;,·') if s else None
 def hf_repo(r):
     m = re.match(r'https://huggingface\.co/([^/]+/[^/?#]+)', r['source_url'])
@@ -56,7 +56,7 @@ def page(r, lang):
     Z = lang == 'zh'; T = (lambda s: s) if Z else en
     F = lambda k: r.get(k) if Z else ((r.get('en') or {}).get(k) or en(r.get(k)))
     J = gen_readme.mark_ja_en if lang == 'ja' else (lambda s: s)  # JA pages show English data text: label it
-    fam = r['hardware_family'] if Z else (HWF_JA if lang=='ja' else HWF).get(r['hardware_family'], r['hardware_family'])
+    fam = {'DGX Spark':'GB10 / DGX Spark'}.get(r['hardware_family'], r['hardware_family']) if Z else (HWF_JA if lang=='ja' else HWF).get(r['hardware_family'], r['hardware_family'])
     hw = F('hardware') or (r['hardware'] if Z else fam)  # never fall back to the raw (Chinese) hardware value on EN/JA pages
     lvl = LV.get(r['source_level'], ('','',''))[{'en':0,'zh':1,'ja':2}[lang]]
     na = '未公开。见来源' if Z else ('未公開。出典を参照' if lang=='ja' else 'Not published. See the source.')

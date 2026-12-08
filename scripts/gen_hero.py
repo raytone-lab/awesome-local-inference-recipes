@@ -14,15 +14,15 @@ SUF = {'en':'','zh-CN':'.zh-CN','ja':'.ja'}
 CJK = {'zh-CN':'Noto Sans CJK SC','ja':'Noto Sans CJK JP'}
 FAM = {'Mac':'#7c3aed','NVIDIA 消费级':'#16a34a','DGX Spark':'#0ea5e9','AMD':'#dc2626','二手数据中心卡':'#f59e0b','其他':'#64748b'}
 TX = {
- 'en':dict(fam={'Mac':'Mac','NVIDIA 消费级':'NVIDIA consumer','DGX Spark':'DGX Spark','AMD':'AMD','二手数据中心卡':'Used datacenter','其他':'Other'},
+ 'en':dict(fam={'Mac':'Mac','NVIDIA 消费级':'NVIDIA consumer','DGX Spark':'GB10 / DGX Spark','AMD':'AMD','二手数据中心卡':'Used datacenter','其他':'Other'},
    h_title='How much speed does $1,000 buy?  Top 15 measured setups',h_x='tok/s per $1,000 of hardware (single stream, measured)',
    b_title='Fastest setup in each budget tier',b_x='Best single-stream tok/s',meas='measured',claim='claimed / relayed',
    tiers=TIER_LABELS),
- 'zh-CN':dict(fam={'Mac':'Mac','NVIDIA 消费级':'NVIDIA 消费级','DGX Spark':'DGX Spark','AMD':'AMD','二手数据中心卡':'二手数据中心卡','其他':'其他'},
+ 'zh-CN':dict(fam={'Mac':'Mac','NVIDIA 消费级':'NVIDIA 消费级','DGX Spark':'GB10 / DGX Spark','AMD':'AMD','二手数据中心卡':'二手数据中心卡','其他':'其他'},
    h_title='每 $1000 能买到多少 tok/s？实测前 15 名',h_x='每 $1000 硬件对应的 tok/s（单流，实测）',
    b_title='各预算档最快的配置',b_x='最佳单流 tok/s',meas='实测',claim='宣称 / 转述',
    tiers=TIER_LABELS),
- 'ja':dict(fam={'Mac':'Mac','NVIDIA 消费级':'NVIDIA コンシューマー','DGX Spark':'DGX Spark','AMD':'AMD','二手数据中心卡':'中古データセンター','其他':'その他'},
+ 'ja':dict(fam={'Mac':'Mac','NVIDIA 消费级':'NVIDIA コンシューマー','DGX Spark':'GB10 / DGX Spark','AMD':'AMD','二手数据中心卡':'中古データセンター','其他':'その他'},
    h_title='$1,000 でどれだけ速くなる？実測トップ 15',h_x='ハードウェア $1,000 あたりの tok/s（1 ストリーム、実測）',
    b_title='予算帯ごとの最速構成',b_x='1 ストリーム最高 tok/s',meas='実測',claim='公称 / 引用',
    tiers=TIER_LABELS),

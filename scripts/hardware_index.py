@@ -69,7 +69,7 @@ class Chip(NamedTuple):
 
 GROUPS = {'nvidia': {'en': 'NVIDIA RTX', 'zh': 'NVIDIA RTX', 'ja': 'NVIDIA RTX'},
           'apple': {'en': 'Apple Silicon', 'zh': 'Apple 芯片', 'ja': 'Apple シリコン'},
-          'spark': {'en': 'DGX Spark', 'zh': 'DGX Spark', 'ja': 'DGX Spark'},
+          'spark': {'en': 'GB10 / DGX Spark', 'zh': 'GB10 / DGX Spark', 'ja': 'GB10 / DGX Spark'},
           'amd': {'en': 'AMD', 'zh': 'AMD', 'ja': 'AMD'},
           'other': {'en': 'Multi-GPU & other', 'zh': '多卡及其他', 'ja': 'マルチ GPU・その他'}}
 LABELS = {'Multi-GPU rigs': {'zh': '多卡组合', 'ja': 'マルチ GPU 構成'}}

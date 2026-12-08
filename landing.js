@@ -19,7 +19,7 @@ const xl=id=>'explore.html?id='+encodeURIComponent(id);
  document.addEventListener('visibilitychange',run);run()})();
 fetch('data/recipes.json').then(r=>r.json()).then(d=>{const D=d.map(r=>localizeRecipe(r,LANG));
  const n=f=>D.filter(f).length,nd=D.map(r=>r.date).filter(Boolean).sort().pop();
- $('ks').innerHTML=[[D.length,T('k1')],[new Set(D.map(r=>r.engine.split(/[ （]/)[0])).size,T('k2')],[n(r=>r.source_level==MEA),T('k5')],...(nd?[[nd,T('k6')]]:[])].map(([a,b])=>`<div class="k"><b>${e(a)}</b>${e(b)}</div>`).join('');
+ $('ks').innerHTML=[[D.length,T('k1')],[n(r=>r.source_level==MEA),T('k5')],[new Set(D.map(r=>r.engine.split(/[ （]/)[0])).size,T('k2')],...(nd?[[nd,T('k6')]]:[])].map(([a,b])=>`<div class="k"><b>${e(a)}</b>${e(b)}</div>`).join('');
  // like-for-like only: card-only and whole-system prices are ranked separately (costKind, cost.js); self-reported (自称) rows are left out
  const M=D.filter(r=>r.category=='text'&&r.source_level==MEA&&!selfReported(r)&&r.tok_s&&r.hardware_cost_usd&&!r.superseded_by).map(r=>({...r,kind:costKind(r)}));
  const B={gpu:[[0,1000],[1000,2500],[2500,7000],[7000,30000]],sys:[[0,2500],[2500,7000],[7000,14000],[14000,30000]]};
