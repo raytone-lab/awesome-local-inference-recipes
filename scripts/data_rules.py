@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row rules from CONTRIBUTING rule 10 and the oMLX import rules, as checks.
+"""Row rules from CONTRIBUTING rules 6, 7 and 10 and the oMLX import rules, as checks.
 
 data/known_violations.json lists the rows that broke a rule before the rule became a check. A listed row
 may stay as it is; a new row may not. The tests fail when a listed row no longer breaks its rule, so the
@@ -21,6 +21,9 @@ MEMORY_SIZE = re.compile(SIZE + r'(?!\s*(?:PCIe\s*|M\.2\s*)?(?:SSD|NVMe|storage|
 UNIFIED = re.compile(r'Strix Halo|Ryzen AI Max|\bMac|MacBook|iPad|iPhone|\bM\d(?: (?:Pro|Max|Ultra))?\b')
 FIXED_MEMORY = re.compile(r'DGX Spark|GB10')
 NOT_STATED = ('未写', 'not stated')
+LLM_SPEED_HOSTS = ('llm-speed.com',)
+LLM_SPEED_NAMES = re.compile(r'@?llm-?speed', re.I)
+ORIGINAL_SOURCE_RULE = '2026-10-24'  # CONTRIBUTING rule 7; 转述 is kept only for rows added before it
 OMLX_PAGE = re.compile(r'https://omlx\.ai/benchmarks/performance/[0-9a-z]+')
 OMLX_VERSION = re.compile(r'oMLX v\d+(?:\.\d+)+(?:[.-]?(?:dev|rc|a|b|post)\d+)?(?![\w-]|\.\w)')
 
@@ -53,6 +56,12 @@ def problems(r):
     if r.get('hardware_family') == 'Mac' and not MEMORY_SIZE.search(hw):
         out.append(('mac_without_memory_size', hw))
     host = (urlsplit(r.get('source_url') or '').hostname or '').rstrip('.')
+    if r.get('source_level') != '宣称' and (
+            any(host == h or host.endswith('.' + h) for h in LLM_SPEED_HOSTS)
+            or LLM_SPEED_NAMES.fullmatch(r.get('measured_by') or '')):
+        out.append(('llm_speed_not_claimed', r.get('source_level')))
+    if r.get('source_level') == '转述' and (r.get('date') or '') >= ORIGINAL_SOURCE_RULE:
+        out.append(('relayed_after_original_source_rule', r.get('date')))
     if host == 'omlx.ai' or host.endswith('.omlx.ai'):
         if not OMLX_PAGE.fullmatch(r['source_url']): out.append(('omlx_not_a_benchmark_page', r['source_url']))
         for f in ('metric', 'metric_en'):
