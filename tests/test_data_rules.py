@@ -19,13 +19,16 @@ class Rules(unittest.TestCase):
     def test_english_has_cjk(self):
         self.assertEqual(rules({**OK, 'metric_en': 'decode 30，fast'}), ['english_has_cjk'])
         self.assertEqual(rules({**OK, 'en': {'concurrency': '单流'}}), ['english_has_cjk'])
+        self.assertEqual(rules({**OK, 'metric_en': 'decode 𠮷'}), ['english_has_cjk'])
 
     def test_chinese_has_kana(self):
         self.assertEqual(rules({**OK, 'metric': 'デコード 30'}), ['chinese_has_kana'])
+        self.assertEqual(rules({**OK, 'metric': 'ﾃﾞｺｰﾄﾞ 30'}), ['chinese_has_kana'])
         self.assertEqual(rules({**OK, 'metric': '解码 30；原文: デコード'}), [])
 
     def test_concurrency(self):
         self.assertEqual(rules({**OK, 'concurrency': None}), ['concurrency_unset'])
+        self.assertEqual(rules({**OK, 'concurrency': '  '}), ['concurrency_unset'])
         self.assertEqual(rules({**OK, 'concurrency': '未写'}), ['concurrency_not_stated_mismatch'])
         self.assertEqual(rules({**OK, 'concurrency': '未写', 'en': {'concurrency': 'Not stated'}}), [])
 
@@ -33,8 +36,14 @@ class Rules(unittest.TestCase):
         pc = {**OK, 'hardware_family': 'NVIDIA 消费级', 'tags': ['offload']}
         self.assertEqual(rules({**pc, 'hardware': 'RTX 4090 + 系统内存'}), ['offload_without_ram_size'])
         self.assertEqual(rules({**pc, 'hardware': 'RTX 4090 + 192GB DDR5'}), [])
+        self.assertEqual(rules({**pc, 'hardware': '3× RTX 3090 + EPYC 9124 + 128GB + 1 块 NVMe'}), [])
+        self.assertEqual(rules({**pc, 'hardware': 'RTX 4090 24GB + 系统内存'}), ['offload_without_ram_size'])
+        self.assertEqual(rules({**pc, 'hardware': 'RTX 5090 32GB（约 250GB 卸载到系统内存）'}), ['offload_without_ram_size'])
         self.assertEqual(rules({**pc, 'hardware': '2× DGX Spark'}), [])
+        self.assertEqual(rules({**pc, 'hardware': 'Intel Arc B390 64GB 统一内存'}), [])
+        self.assertEqual(rules({**OK, 'tags': ['offload'], 'hardware': 'Mac Studio M3 Ultra 256GB'}), [])
         self.assertEqual(rules({**OK, 'hardware': 'Mac Studio M3 Ultra'}), ['mac_without_memory_size'])
+        self.assertEqual(rules({**OK, 'hardware': 'Mac Studio M3 Ultra（1TB SSD）'}), ['mac_without_memory_size'])
 
     def test_omlx(self):
         url = 'https://omlx.ai/benchmarks/performance/kri0kz87'
@@ -42,6 +51,14 @@ class Rules(unittest.TestCase):
         self.assertEqual(rules(good), [])
         self.assertEqual(rules({**good, 'source_url': 'https://omlx.ai/benchmarks'}), ['omlx_not_a_benchmark_page'])
         self.assertEqual(rules({**good, 'metric_en': 'decode 87'}), ['omlx_without_version'])
+        self.assertEqual(rules({**good, 'metric_en': 'oMLX v0.8oops'}), ['omlx_without_version'])
+        self.assertEqual(rules({**good, 'metric': 'oMLX v0.8.5.dev1，解码 87'}), [])
+        self.assertEqual(rules({**OK, 'source_url': 'https://example.com/r?from=omlx.ai'}), [])
+
+    def test_known_list_cannot_grow(self):
+        self.assertEqual(D.added({'mac_without_memory_size': ['a', 'b']}, {'mac_without_memory_size': ['a']}),
+                         [('mac_without_memory_size', 'b')])
+        self.assertEqual(D.added({'concurrency_unset': ['a']}, {'concurrency_unset': ['a', 'b']}), [])
 
 
 class Dataset(unittest.TestCase):
