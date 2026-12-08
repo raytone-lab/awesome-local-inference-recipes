@@ -13194,47 +13194,6 @@
     "source_id": "src-e6e9bfe144"
   },
   {
-    "id": "comm-053",
-    "category": "text",
-    "model": "DeepSeek-V4.1-Flash-1017",
-    "quant": "LibertAIDAI NVFP4（W4A4，FlashInfer CUTLASS MoE）+ DSpark 7 草稿",
-    "engine": "vLLM",
-    "engine_raw": "vLLM nightly 0cbac6cd1 + 10 补丁（TP=4，无交换机 QSFP 环；ondigo-winder 4-HCA NCCL；arx all-reduce 开）",
-    "hardware": "4× DGX Spark（GB10，无交换机 QSFP 环）",
-    "hardware_family": "DGX Spark",
-    "hardware_cost_text": "≈$27,800（4×$6,950，计算值）",
-    "hardware_cost_usd": 27800,
-    "metric": "单流：散文 29–43 / 代码 65–67；4 流代码合计 115–127；111,840 token 长任务均速 46.5（代码段约 80）；32K 预填充 3,655；默认关 arx 约慢 3%",
-    "metric_en": "Single stream: prose 29–43 / code 65–67; 4-stream code aggregate 115–127; 111,840-token long task average 46.5 (~80 in the code phase); 32K prefill 3,655; arx off by default costs ~3%",
-    "tok_s": 29.0,
-    "concurrency": "单流（另测 4 流合计）",
-    "context": "1,048,576",
-    "launch_command": "sudo systemctl start spark-llm-deepseek-v41-1017@{1,2,3} && sudo systemctl start spark-llm-deepseek-v41-1017@0",
-    "source_url": "https://github.com/calvarado2004/deepseek-v41-1017-nvfp4",
-    "source_note": "calvarado2004 仓库 README（逐项变更各自实测；tok_s 取散文区间下限）",
-    "source_level": "实测",
-    "date": "2026-10-20",
-    "measured_by": "calvarado2004",
-    "en": {
-      "quant": "LibertAIDAI NVFP4 (W4A4, FlashInfer CUTLASS MoE) + DSpark 7 drafts",
-      "hardware": "4× DGX Spark (GB10, switchless QSFP ring)",
-      "concurrency": "Single stream (4-stream aggregate also measured)",
-      "engine_note": "vLLM nightly 0cbac6cd1 + 10 patches (TP=4, switchless QSFP ring; ondigo-winder 4-HCA NCCL; arx all-reduce on)",
-      "source_note": "calvarado2004 repo README (each change measured on its own; tok_s is the low end of the prose range)",
-      "hardware_cost_text": "≈$27,800 (4×$6,950, computed)"
-    },
-    "engine_note": "vLLM nightly 0cbac6cd1 + 10 补丁（TP=4，无交换机 QSFP 环；ondigo-winder 4-HCA NCCL；arx all-reduce 开）",
-    "model_family": "DeepSeek",
-    "tags": [
-      "4bit",
-      "MoE",
-      "long-context",
-      "speculative",
-      "multi-GPU"
-    ],
-    "source_id": "src-c1f24c1891"
-  },
-  {
     "id": "comm-054",
     "category": "text",
     "model": "DeepSeek-V4.1-Flash-1017 BLACKFOLD（去拒答）",
@@ -20237,46 +20196,6 @@
     "source_id": "src-f74c8c5985"
   },
   {
-    "id": "comm-162",
-    "category": "text",
-    "model": "DeepSeek-V4.1-Flash-1017",
-    "quant": "ISTA-DASLab GSQ-RCO IQ2_XS（2.25 bpw）",
-    "engine": "Strata",
-    "hardware": "RX 9060 XT 16GB（gfx1200）+ Ryzen 5 5600 + 94GiB DDR4（Linux）",
-    "hardware_family": "AMD",
-    "hardware_cost_text": "未核价",
-    "hardware_cost_usd": null,
-    "metric": "解码 6.2–6.6（6 专家）/ 6.8–7.5（5 专家），受 6 核 CPU 限制；预填随 prompt 从约 48 升到约 230；两天无引擎错误",
-    "metric_en": "Decode 6.2–6.6 (6 experts) / 6.8–7.5 (5 experts), limited by the 6-core CPU; prefill rises from about 48 to about 230 with prompt length; no engine error in two days",
-    "tok_s": 6.2,
-    "concurrency": "单流",
-    "context": "131K",
-    "launch_command": null,
-    "source_url": "https://github.com/Niko1221/Strata/issues/4385",
-    "source_note": "Strata issue #4385，测试者本人；tok_s 取区间下限",
-    "source_level": "实测",
-    "date": "2026-10-28",
-    "measured_by": "codywb",
-    "model_family": "DeepSeek",
-    "tags": [
-      "2bit",
-      "MoE",
-      "long-context"
-    ],
-    "en": {
-      "quant": "ISTA-DASLab GSQ-RCO IQ2_XS (2.25 bpw)",
-      "hardware": "RX 9060 XT 16GB (gfx1200) + Ryzen 5 5600 + 94GiB DDR4 (Linux)",
-      "hardware_cost_text": "Not priced",
-      "concurrency": "single stream",
-      "source_note": "Strata issue #4385 by the tester; tok_s is the low end of the range",
-      "engine_note": "Strata (strata-dsv41 0.1.51, HIP, source build and rx9070 release package)"
-    },
-    "engine_raw": "Strata（strata-dsv41 0.1.51，HIP，源码编译与 rx9070 release 包）",
-    "engine_note": "Strata（strata-dsv41 0.1.51，HIP，源码编译与 rx9070 release 包）",
-    "source_id": "src-3b10850b46",
-    "engine_fork": "Strata-DS"
-  },
-  {
     "id": "comm-163",
     "category": "text",
     "model": "DeepSeek-V4.1-Flash-1017",
@@ -20466,47 +20385,6 @@
       "source_note": "Reddit post by the engine author (github.com/benmaster82/Pithos), tested on one laptop only"
     },
     "source_id": "src-bcf6a34642"
-  },
-  {
-    "id": "x-169",
-    "category": "text",
-    "model": "MiniMax-M3.1-Flash",
-    "quant": "Unsloth 2-bit GGUF（144GB）+ DSpark 草稿",
-    "engine": "Project Maya",
-    "hardware": "4× RTX 3090 24GB + EPYC（8 通道只插 2 条）",
-    "hardware_family": "NVIDIA 消费级",
-    "hardware_cost_text": "未核价",
-    "hardware_cost_usd": null,
-    "metric": "解码 23–31（同机 llama.cpp 最佳 6.7）；预填 16K 1,120 / 28K 1,525（llama.cpp 219）；冷专家经 CPU 约 19 GB/s",
-    "metric_en": "Decode 23–31 (best llama.cpp on the same machine 6.7); prefill 16K 1,120 / 28K 1,525 (llama.cpp 219); cold experts through the CPU at about 19 GB/s",
-    "tok_s": 23,
-    "concurrency": "单流",
-    "context": "1M",
-    "launch_command": null,
-    "source_url": "https://x.com/superalesha/status/2115196087568920752",
-    "source_note": "X 帖，分支作者本人；只有一个来源，没有独立复现；tok_s 取区间下限",
-    "source_level": "宣称",
-    "date": "2026-10-28",
-    "measured_by": "superalesha",
-    "model_family": "MiniMax",
-    "tags": [
-      "2bit",
-      "MoE",
-      "long-context",
-      "speculative",
-      "multi-GPU"
-    ],
-    "en": {
-      "quant": "Unsloth 2-bit GGUF (144GB) + DSpark drafter",
-      "hardware": "4× RTX 3090 24GB + EPYC (2 of 8 memory channels filled)",
-      "hardware_cost_text": "Not priced",
-      "concurrency": "single stream",
-      "source_note": "X post by the fork author; one source only, no independent repro; tok_s is the low end of the range",
-      "engine_note": "Project Maya (author's own MiniMax fork)"
-    },
-    "engine_raw": "Project Maya（作者自建 MiniMax 分支）",
-    "engine_note": "Project Maya（作者自建 MiniMax 分支）",
-    "source_id": "src-c795e9783e"
   },
   {
     "id": "x-170",
