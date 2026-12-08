@@ -373284,45 +373284,6 @@
     "source_id": "src-4790439b6c"
   },
   {
-    "id": "comm-9202",
-    "category": "text",
-    "model": "Qwen4-35B-A3B",
-    "quant": "NVFP4 专家 + 8 位稠密投影 + IQ4_NL n-gram 表（jesdga/Qwen4-35B-A3B-Basalt，34.4 GB，SHA-256 BF3508BE…31FB）",
-    "engine": "Emerald",
-    "hardware": "RTX Spark N1X 笔记本 64GB（Windows on Arm，CUDA 13 / sm_121）",
-    "hardware_family": "NVIDIA 消费级",
-    "hardware_cost_text": "未核价",
-    "hardware_cost_usd": null,
-    "context": "262144",
-    "launch_command": null,
-    "source_url": "https://forums.developer.nvidia.com/t/391223",
-    "source_level": "宣称",
-    "date": "2026-12-06",
-    "measured_by": "goldfederben",
-    "metric": "NVIDIA 开发者论坛帖（2026-12-06，@goldfederben）：NVIDIA 论坛主题 391223（首发 2026-12-05T19:47Z，即 12-05 23:47 UTC+4，12-07 的窗口里漏收，这次补收），Emerald v0.4.0 的发布帖，262K 上下文、4 个槽的配置，全部在 GPU 上。Solo 代码解码区间 208 到 213 的下端 208 作主值。帖子标题写的是 213（区间上端，不作主值）；Solo 散文解码 98 到 109（区间）；4 个同时请求的代码合计 369 到 386（合计，不作主值）；冷预填充 70K 约 7,100，193K 约 6,500。同时处理的请求数为 1（帖子写明 Solo 解码）。没有逐次原始数据，记为宣称。限定：作者自己的引擎，只给了区间，没有单个数字，所以取区间下端；没写运行次数；按帖子的 Solo 记为单个请求；权重按 SHA-256 固定，发布包是带版本号的预编译包。",
-    "metric_en": "NVIDIA developer forum post (2026-12-06, @goldfederben): NVIDIA forum topic 391223 (first published 2026-12-05T19:47Z, inside the 12-07 window and missed then, backfilled now), the Emerald v0.4.0 release post, a 262K-context 4-slot configuration running entirely on the GPU. The lower end, 208, of the solo code decode range of 208 to 213 is the headline. The post title says 213 (the top of the range, not the headline); solo prose decode is 98 to 109 (a range); 4 concurrent code requests total 369 to 386 (a total, not the headline); cold prefill is about 7,100 at 70K and about 6,500 at 193K. Number of simultaneous requests is 1 (the post states solo decode). No per-run raw data, so this is a claim. Qualification: the author's own engine, and the post gives ranges and no single figure, so the lower end is taken; the run count is not stated; Solo in the post is read as a single request; the weights are pinned by SHA-256 and the release is a versioned prebuilt package.",
-    "tok_s": 208.0,
-    "concurrency": "单流",
-    "source_note": "NVIDIA 论坛帖，测试者本人；无逐次原始数据；无逐次原始数据",
-    "en": {
-      "quant": "NVFP4 experts + 8-bit dense projections + IQ4_NL n-gram tables (jesdga/Qwen4-35B-A3B-Basalt, 34.4 GB, SHA-256 BF3508BE...31FB)",
-      "hardware": "RTX Spark N1X laptop 64GB (Windows on Arm, CUDA 13 / sm_121)",
-      "hardware_cost_text": "Not priced",
-      "concurrency": "single stream",
-      "source_note": "NVIDIA forum post by the tester; no per-run raw data; no per-run raw data",
-      "engine_note": "Emerald v0.4.0 (prebuilt emerald-v0.4.0-windows-arm64.zip; built on the Basalt architecture)",
-      "context": "262144"
-    },
-    "model_family": "Qwen",
-    "tags": [
-      "4bit",
-      "MoE",
-      "long-context",
-      "speculative"
-    ],
-    "source_id": "src-4ecd96e39d"
-  },
-  {
     "id": "comm-9203",
     "category": "text",
     "model": "Qwen4-35B-A3B",
