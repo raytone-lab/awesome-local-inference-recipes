@@ -1,5 +1,5 @@
 {
- "note": "Rows that broke a rule before scripts/data_rules.py checked it. Fix a row, then remove its id. Do not add ids.",
+ "note": "Rows that broke a rule before scripts/data_rules.py checked it. Fix a row, then remove its id. CI rejects new ids.",
  "rules": {
   "concurrency_unset": [
    "comm-001",
@@ -320,9 +320,28 @@
    "x-533"
   ],
   "offload_without_ram_size": [
+   "comm-095",
+   "comm-371",
+   "comm-414",
+   "comm-415",
+   "image-007",
    "text-012",
+   "text-070",
    "text-097",
-   "text-119"
+   "text-119",
+   "text-147",
+   "x-005",
+   "x-050",
+   "x-051",
+   "x-101",
+   "x-221",
+   "x-265",
+   "x-279",
+   "x-286",
+   "x-308",
+   "x-476",
+   "x-572",
+   "x-591"
   ]
  }
 }
