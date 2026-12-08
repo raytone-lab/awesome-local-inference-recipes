@@ -372379,7 +372379,7 @@
     "id": "comm-9179",
     "category": "text",
     "model": "Qwen4-35B-A3B",
-    "quant": "官方 Qwen/Qwen4-35B-A3B-FP8（全程 8 位，无 4 位）+ DFlash2 草稿",
+    "quant": "官方 Qwen/Qwen4-35B-A3B-FP8（其余层为 FP8 或 BF16，无 4 位）+ DFlash2 草稿",
     "engine": "vLLM",
     "hardware": "1× DGX Spark（GB10，128GB 统一内存）",
     "hardware_family": "DGX Spark",
@@ -372397,7 +372397,7 @@
     "concurrency": "单流",
     "source_note": "GitHub 仓库，作者本人；逐次原始数据未核对",
     "en": {
-      "quant": "official Qwen/Qwen4-35B-A3B-FP8 (8-bit throughout, no 4-bit) + DFlash2 drafter",
+      "quant": "official Qwen/Qwen4-35B-A3B-FP8 (remaining layers FP8 or BF16, no 4-bit) + DFlash2 drafter",
       "hardware": "1x DGX Spark (GB10, 128GB unified memory)",
       "hardware_cost_text": "Not priced",
       "concurrency": "single stream",
@@ -372408,6 +372408,7 @@
     "model_family": "Qwen",
     "tags": [
       "8bit",
+      "bf16",
       "MoE",
       "long-context",
       "speculative"
@@ -411145,8 +411146,8 @@
     "source_level": "宣称",
     "date": "2026-12-08",
     "measured_by": "iamlazyjoe",
-    "metric": "X 帖（2026-12-08，@iamlazyjoe）：oMLX 0.8.5，oQ4e-mtp，MTP 开，内存够用时；coding 解码 120.2（不开 MTP 的 79.5。作者写 +32%，按这两个数算约 +51%） 作主值。MTP 只多用 0.4GB 内存；把 PLE 表放到 SSD 后内存从 32.8GB 降到 20.9GB，速度只降约 7%。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：没写上下文、同时请求数和运行次数。",
-    "metric_en": "X post (2026-12-08, @iamlazyjoe): OMLX 0.8.5 with oQ4e-mtp and MTP on, with enough RAM; the coding decode of 120.2 (79.5 with MTP off. The author writes +32%, which is about +51% by those two numbers) is the headline. MTP uses only 0.4GB more memory; moving the PLE table to the SSD cuts RAM use from 32.8GB to 20.9GB at a speed cost of about 7%. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the context, concurrency and run count are not stated.",
+    "metric": "X 帖（2026-12-08，@iamlazyjoe）：oMLX 0.8.5，oQ4e-mtp，MTP 开，内存够用时；coding 解码 120.2（不开 MTP 的 79.5。作者写 +32%，按这两个数算约 +51%） 作主值。MTP 只多用 0.4GB 内存；另一种做法是把 PLE 表放到固态盘，内存从 32.8GB 降到 20.9GB，速度只降约 7%。同时处理的请求数未写。没有逐次原始数据，记为宣称。限定：没写上下文、同时请求数和运行次数。",
+    "metric_en": "X post (2026-12-08, @iamlazyjoe): OMLX 0.8.5 with oQ4e-mtp and MTP on, with enough RAM; the coding decode of 120.2 (79.5 with MTP off. The author writes +32%, which is about +51% by those two numbers) is the headline. MTP uses only 0.4GB more memory; an alternative that moves the PLE table to a solid-state disk cuts RAM use from 32.8GB to 20.9GB at a speed cost of about 7%. Number of simultaneous requests not stated. No per-run raw data, so this is a claim. Qualification: the context, concurrency and run count are not stated.",
     "tok_s": 120.2,
     "concurrency": "未写",
     "source_note": "X 帖，测试者本人；无逐次原始数据",
@@ -411163,8 +411164,7 @@
       "4bit",
       "MoE",
       "speculative",
-      "MTP",
-      "offload"
+      "MTP"
     ],
     "source_id": "src-eebd02e6e1"
   },
