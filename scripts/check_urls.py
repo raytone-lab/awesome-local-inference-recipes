@@ -9,7 +9,7 @@ import url_safety as us
 
 ROOT = Path(__file__).resolve().parent.parent
 # Launch commands that a test already knows about. The index does not emit them (launch_cmd is null, launch_cmd_warning says why).
-KNOWN_UNSAFE_CMDS = {'comm-053', 'comm-057', 'x-108'}
+KNOWN_UNSAFE_CMDS = {'comm-057', 'x-108'}
 
 
 def load(p): return json.loads((ROOT / p).read_text(encoding='utf-8'))
