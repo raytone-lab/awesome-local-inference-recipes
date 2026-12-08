@@ -21,7 +21,7 @@ jobs:
       - name: Data rules (known violations may only shrink)
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
-            git fetch --depth=1 origin "${{ github.base_ref }}"
+            git fetch --depth=1 origin "${{ github.event.pull_request.base.sha }}"
             python3 scripts/data_rules.py --base FETCH_HEAD
           elif [ "${{ github.event.before }}" != 0000000000000000000000000000000000000000 ]; then
             git fetch --depth=1 origin "${{ github.event.before }}"
