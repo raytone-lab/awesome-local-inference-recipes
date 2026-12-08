@@ -62,6 +62,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(rules({**good, 'source_url': 'https://omlx.ai./benchmarks'}), ['omlx_not_a_benchmark_page'])
         self.assertEqual(rules({**OK, 'source_url': 'https://example.com/r?from=omlx.ai'}), [])
 
+    def test_source_levels(self):
+        self.assertEqual(rules({**OK, 'source_url': 'https://llm-speed.com/run/1', 'source_level': '实测'}), ['llm_speed_not_claimed'])
+        self.assertEqual(rules({**OK, 'measured_by': 'llmspeed', 'source_level': '官方'}), ['llm_speed_not_claimed'])
+        self.assertEqual(rules({**OK, 'source_url': 'https://llm-speed.com/run/1', 'source_level': '宣称'}), [])
+        self.assertEqual(rules({**OK, 'source_level': '转述', 'date': '2026-10-24'}), ['relayed_after_original_source_rule'])
+        self.assertEqual(rules({**OK, 'source_level': '转述', 'date': '2026-09-30'}), [])
+
     def test_known_list_cannot_grow(self):
         self.assertEqual(D.added({'mac_without_memory_size': ['a', 'b']}, {'mac_without_memory_size': ['a']}),
                          [('mac_without_memory_size', 'b')])
