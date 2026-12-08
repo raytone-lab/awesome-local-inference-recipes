@@ -138,6 +138,7 @@ HL = {
    warn='**⚠️ {spike_ja}のハードウェア価格：** {spike_num} 月に DDR5 と GDDR7 のメモリ価格が急騰し（64GB の DDR5 キットは最低約 ${ddr5_lo}、中央値約 ${ddr5_hi}）、新品・中古の GPU と DDR5 の自作機も値上がりしました（中古 RTX 4090 の落札価格は約 ${rtx_now}、{old_month_ja}は約 ${rtx_old}）。メモリがはんだ付けされたマシン（Mac Studio、Strix Halo、DGX Spark）はその月の値動きが小さめです。レシピの価格は追加日の公開価格です。最新の相場は[価格スナップショット](data/prices.json)（{asof} 時点、次回見直し {nxt}）を参照してください。',
    alt='棒グラフ：モデル規模別（Dense ≥27B・大型 MoE 総 ≥100B・中型 MoE 総 <100B／アクティブ ≥5B・小型 MoE アクティブ <5B、アクティブパラメータ表示、公式パラメータカードのあるモデルのみ）に、ハードウェア $1,000 あたりの tok/s で並べた実測テキスト構成（ハードウェア分類で色分け）', cost='約 {c:,} ドル'),
 }
+MB = {'en': 'measured', 'zh': '实测', 'ja': '実測'}
 def hero(lang, E):
     H=HL[lang]; T=L[lang]; byid={r['id']:r for r in D}
     n={c:sum(r['category']==c for r in D) for c in ('text','image','video-audio')}
@@ -147,7 +148,7 @@ def hero(lang, E):
     upd=DATA_ASOF
     badges=' '.join([
       f'<a href="{PAGES}explore.html"><img src="{b("recipes",str(len(D)),"0891B2")}" alt="{len(D)} recipes"></a>',
-      f'<a href="{PAGES}explore.html?level=%E5%AE%9E%E6%B5%8B"><img src="{b("measured",str(NM),"16A34A")}" alt="{NM} measured"></a>',
+      f'<a href="{PAGES}explore.html?level=%E5%AE%9E%E6%B5%8B"><img src="{b(MB[lang],str(NM),"16A34A")}" alt="{NM} {MB[lang]}"></a>',
       f'<img src="{b("data as of",upd.replace("-","--"),"4B5563")}" alt="data as of {upd}">',
       f'<a href="https://github.com/{REPO}/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/{REPO}/validate.yml?branch=main&style=flat-square&label=validate" alt="validate"></a>',
       f'<a href="LICENSE"><img src="{b("code","MIT","22C55E")}" alt="MIT"></a>',
