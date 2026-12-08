@@ -8,6 +8,7 @@ import prices as price_snap, ja_text
 import hardware_index
 R = Path(__file__).resolve().parent.parent
 D = json.load(open(R/'data/recipes.json'))
+NM = sum(1 for r in D if r['source_level'] == '实测')
 REPOS = json.load(open(R/'data/repos.json'))
 PRICES = json.load(open(R/'data/prices.json'))
 BANNER = price_snap.banner(PRICES)
@@ -106,30 +107,30 @@ def align_tables(txt):
 
 REPO = 'raytone-lab/awesome-local-inference-recipes'
 HL = {
- 'en': dict(h1='Awesome Local Inference Recipes', tag='What speed will <b>your</b> hardware actually get? {n} source-backed local AI recipes, from a ${lo:,} GPU to a $30k rig.',
+ 'en': dict(h1='Awesome Local Inference Recipes', tag='What speed will <b>your</b> hardware actually get? {n} source-backed local AI recipes ({nm} measured), from a ${lo:,} GPU to a $30k rig.',
    lang='<b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>',
    nav=[('Explore live','explore.html'),('Recipe guides','recipes/README.md'),('Getting started','docs/getting-started.md'),('Submit a recipe','submit.html')],
-   stats='**{n} recipes** ({nt} text · {ni} image · {nv} video & audio) · **{hf} hardware families** · **{ne} engines** · **{mf} model families** · every number linked to its source · budget up to **$30k**',
+   stats='**{n} recipes** ({nm} measured; {nt} text · {ni} image · {nv} video & audio) · **{hf} hardware families** · **{ne} engines** · **{mf} model families** · every number linked to its source · budget up to **$30k**',
    hd='### Headline numbers', th='| Record | Model · engine | Hardware | Result | Source |',
    lab={'mac':'Fastest on one Mac','5090':'Fastest on one RTX 5090','amd':'Fastest on one AMD device','dc':'Fastest on used datacenter GPUs','spark':'Fastest on one DGX Spark','cheap':'Cheapest measured rig'},
    note='Computed from the data with the same rule as the ⚡ values in Browse by Hardware: the fastest measured (✅) single-stream text result on one desktop device (laptops, tablets, mixed and multi-GPU rigs left out). Used datacenter GPUs allow any card count. The cheapest rig is the lowest published hardware price among measured rows. Models and engines differ between rows; "speculative decoding" marks a result that uses a draft model or MTP. Prices are the published price on the date the recipe was added.',
    spec=' (speculative decoding)',
    warn='**⚠️ Hardware prices, {spike_en}:** DDR5 and GDDR7 memory prices spiked in {spike_en} (a 64GB DDR5 kit is about ${ddr5_lo} lowest, ${ddr5_hi} median), which pushed up new and used GPUs and self-built DDR5 rigs (a used RTX 4090 sells for about ${rtx_now}, against about ${rtx_old} in {old_month_en}). Machines with soldered memory (Mac Studio, Strix Halo, DGX Spark) changed less that month. A recipe shows the published price on the date it was added; current prices are in the [price snapshot](data/prices.json) (as of {asof}, next review {nxt}).',
    alt='Bar chart: top measured text setups per model-size group (dense ≥27B; big MoE ≥100B total; mid MoE <100B total, ≥5B active; small MoE <100B total, <5B active; with active parameters; only models with official parameter cards), ranked by tok/s per $1,000 of hardware, colored by hardware family', cost='≈ ${c:,}'),
- 'zh': dict(h1='本地推理配方精选', tag='你的硬件到底能跑多快？{n} 条有出处的本地 AI 配方，从 {lo:,} 美元的显卡到 3 万美元的整机。',
+ 'zh': dict(h1='本地推理配方精选', tag='你的硬件到底能跑多快？{n} 条有出处的本地 AI 配方（其中实测 {nm} 条），从 {lo:,} 美元的显卡到 3 万美元的整机。',
    lang='<a href="README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a>',
    nav=[('在线配方库','explore.html'),('配方指南','recipes/README.zh-CN.md'),('入门指南','docs/getting-started.zh-CN.md'),('提交配方','submit.html')],
-   stats='**{n} 条配方**（文字 {nt} · 图像 {ni} · 影音 {nv}）· **{hf} 类硬件** · **{ne} 种引擎** · **{mf} 个模型系列** · 每个数字都有出处 · 预算 **3 万美元以内**',
+   stats='**{n} 条配方**（其中实测 {nm} 条；文字 {nt} · 图像 {ni} · 影音 {nv}）· **{hf} 类硬件** · **{ne} 种引擎** · **{mf} 个模型系列** · 每个数字都有出处 · 预算 **3 万美元以内**',
    hd='### 亮点数据', th='| 记录 | 模型 · 引擎 | 硬件 | 结果 | 来源 |',
    lab={'mac':'单台 Mac 最快','5090':'单张 RTX 5090 最快','amd':'单台 AMD 设备最快','dc':'二手数据中心卡最快','spark':'单台 DGX Spark 最快','cheap':'实测最便宜的配置'},
    note='按数据自动计算，规则与「按硬件浏览」中的 ⚡ 数值相同：单台桌面设备上实测（✅）最快的单路文字生成结果（不含笔记本、平板、混搭和多卡组合）。二手数据中心卡不限张数。最便宜的配置取实测条目中公开硬件价格最低的一条。各行的模型和引擎不同；标注「投机解码」的结果用了草稿模型或 MTP。价格为收录当日的公开价格。',
    spec='（投机解码）',
    warn='**⚠️ {spike_zh}硬件涨价：** {spike_zh} DDR5 和 GDDR7 内存价格大涨（64GB DDR5 套条最低约 ${ddr5_lo}、中位约 ${ddr5_hi}），新旧显卡和自组 DDR5 整机随之上涨（二手 RTX 4090 成交约 ${rtx_now}，{old_month_zh}约 ${rtx_old}）。内存焊在板上的整机（Mac Studio、Strix Halo、DGX Spark）当月变化较小。配方里的价格是收录当日的公开价格；最新行情见 [价格快照](data/prices.json)（截至 {asof}，下次复核 {nxt}）。',
    alt='条形图：按模型规模分组（稠密 ≥27B；大 MoE 总参数 ≥100B；中 MoE 总参数 <100B、激活 ≥5B；小 MoE 激活 <5B；标注激活参数；仅含有官方参数卡的模型），按每 $1000 硬件对应 tok/s 排名的实测文字配置，按硬件类别着色', cost='约 ${c:,}'),
- 'ja': dict(h1='ローカル推論レシピ集', tag='あなたのハードウェアで、実際どれくらいの速度が出る？出典付きのローカル AI レシピ {n} 件。{lo:,} ドルの GPU から 3 万ドルの構成まで。',
+ 'ja': dict(h1='ローカル推論レシピ集', tag='あなたのハードウェアで、実際どれくらいの速度が出る？出典付きのローカル AI レシピ {n} 件（うち実測 {nm} 件）。{lo:,} ドルの GPU から 3 万ドルの構成まで。',
    lang='<a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b>',
    nav=[('エクスプローラー','explore.html'),('レシピガイド','recipes/README.ja.md'),('はじめに','docs/getting-started.ja.md'),('レシピを投稿','submit.html')],
-   stats='**レシピ {n} 件**（テキスト {nt} · 画像 {ni} · 動画・音声 {nv}）· **ハードウェア {hf} 分類** · **エンジン {ne} 種** · **モデルファミリー {mf} 系統** · すべての数字に出典リンク · 予算 **3 万ドルまで**',
+   stats='**レシピ {n} 件**（うち実測 {nm} 件；テキスト {nt} · 画像 {ni} · 動画・音声 {nv}）· **ハードウェア {hf} 分類** · **エンジン {ne} 種** · **モデルファミリー {mf} 系統** · すべての数字に出典リンク · 予算 **3 万ドルまで**',
    hd='### 注目の記録', th='| 記録 | モデル · エンジン | ハードウェア | 結果 | 出典 |',
    lab={'mac':'Mac 1 台で最速','5090':'RTX 5090 1 枚で最速','amd':'AMD デバイス 1 台で最速','dc':'中古データセンター GPU で最速','spark':'DGX Spark 1 台で最速','cheap':'実測でいちばん安い構成'},
    note='データから自動で算出し、「ハードウェア別」の ⚡ と同じ規則を使います：デスクトップ機 1 台での実測（✅）最速の 1 ストリーム テキスト生成結果（ノート PC、タブレット、混在構成、マルチ GPU 構成は除外）。中古データセンター GPU は枚数を問いません。いちばん安い構成は、実測レシピのうち公開ハードウェア価格が最も低いものです。行ごとにモデルとエンジンは異なります。「投機的デコード」はドラフトモデルまたは MTP を使った結果です。価格はレシピ追加日の公開価格です。',
@@ -146,6 +147,7 @@ def hero(lang, E):
     upd=DATA_ASOF
     badges=' '.join([
       f'<a href="{PAGES}explore.html"><img src="{b("recipes",str(len(D)),"0891B2")}" alt="{len(D)} recipes"></a>',
+      f'<a href="{PAGES}explore.html?level=%E5%AE%9E%E6%B5%8B"><img src="{b("measured",str(NM),"16A34A")}" alt="{NM} measured"></a>',
       f'<img src="{b("data as of",upd.replace("-","--"),"4B5563")}" alt="data as of {upd}">',
       f'<a href="https://github.com/{REPO}/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/{REPO}/validate.yml?branch=main&style=flat-square&label=validate" alt="validate"></a>',
       f'<a href="LICENSE"><img src="{b("code","MIT","22C55E")}" alt="MIT"></a>',
@@ -154,13 +156,13 @@ def hero(lang, E):
       '<a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-7C3AED?style=flat-square" alt="PRs welcome"></a>'])
     nav=' · '.join(f'<a href="{u}"><b>{t}</b></a>' for t,u in H['nav'])
     out=[f'<h1 align="center">{H["h1"]} <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome"></a></h1>','',
-         f'<p align="center">{H["tag"].format(n=len(D),lo=lo)}</p>','',
+         f'<p align="center">{H["tag"].format(n=len(D),nm=NM,lo=lo)}</p>','',
          f'<p align="center">{H["lang"]}</p>','','> '+H['warn'].format(**BANNER),'',
          f'<p align="center">{badges}</p>','',f'<p align="center">{nav}</p>','',
          f'<p align="center"><img src="docs/hero{IMGSUF[lang]}.png" width="860" alt="{H["alt"]}"></p>','',
          f'### {SPEED[lang][0]}','',f'<p align="center"><a href="{PAGES}speed.html"><img src="docs/speed-feel.gif" width="860" alt="{GALT[lang]}"></a></p>','',
          f'<p align="center">{SPEED[lang][1]} <a href="{PAGES}speed.html"><b>{SPEED[lang][2]}</b></a></p>','',
-         H['stats'].format(n=len(D),nt=n['text'],ni=n['image'],nv=n['video-audio'],hf=len({r["hardware_family"] for r in D}),ne=len({r["engine"] for r in D if r["engine"]!="Unspecified"}),mf=len({r["model_family"] for r in D if r["model_family"]!="Other"})),'',
+         H['stats'].format(n=len(D),nm=NM,nt=n['text'],ni=n['image'],nv=n['video-audio'],hf=len({r["hardware_family"] for r in D}),ne=len({r["engine"] for r in D if r["engine"]!="Unspecified"}),mf=len({r["model_family"] for r in D if r["model_family"]!="Other"})),'',
          H['hd'],'',H['th'],'|---|---|---|---|---|']
     for k,r in hardware_index.headline_rows(D):
         eg=E(r['engine']) if r['engine']!='Unspecified' else ''

@@ -6,7 +6,7 @@
 
 ## ハードウェア
 
-- 1× DGX Spark (GB10, 128GB unified memory, 4TB NVMe) (DGX Spark)
+- 1× DGX Spark (GB10, 128GB unified memory, 4TB NVMe) (GB10 / DGX Spark)
 - 参考価格: ≈ $6,950
 
 ## モデル

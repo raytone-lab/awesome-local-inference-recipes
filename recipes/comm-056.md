@@ -6,7 +6,7 @@
 
 ## Hardware
 
-- 1× DGX Spark (GB10, 128GB unified memory, 4TB NVMe) (DGX Spark)
+- 1× DGX Spark (GB10, 128GB unified memory, 4TB NVMe) (GB10 / DGX Spark)
 - Reference cost: ≈ $6,950
 
 ## Model

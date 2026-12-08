@@ -6,7 +6,7 @@
 
 ## ハードウェア
 
-- 1× DGX Spark (DGX Spark)
+- 1× DGX Spark (GB10 / DGX Spark)
 - 参考価格: ≈ $6,950
 
 ## モデル
