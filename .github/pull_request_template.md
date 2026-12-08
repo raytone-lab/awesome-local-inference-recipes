@@ -1,5 +1,3 @@
-<!-- One recipe (or one fix) per PR. -->
-- [ ] Source link included
-- [ ] `node scripts/validate.mjs` passes
-- [ ] READMEs and site pages regenerated (`python3 scripts/gen_all.py`)
+<!-- One recipe (or one fix) per PR. CI runs the checks. -->
+- [ ] Original source link included
 - [ ] No estimated values; unknown = `null`
