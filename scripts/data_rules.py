@@ -10,19 +10,19 @@ from pathlib import Path
 from i18n_rules import ZH_FIELDS, own_text
 
 ROOT = Path(__file__).resolve().parent.parent
-CJK = re.compile(r'[\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef\U00020000-\U0003ffff]')
+CJK = re.compile(r'[\u3000-\u303f\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef\U00020000-\U0003ffff]')
 KANA = re.compile(r'[\u3040-\u30ff\u31f0-\u31ff\uff65-\uff9f]')
 SIZE = r'\d+(?:\.\d+)?\s*(?:GB|TB|GiB|G)(?![A-Za-z])'
 RAM_WORD = r'(?:DDR\d?\w*|LPDDR\w*|RAM|(?:系统|主机|可用|统一)?内存|unified|memory|system)'
 # A RAM size: "<size> DDR5" or "RAM 64GB", or a bare "+ 128GB" part.
 RAM_SIZE = re.compile(SIZE + r'\s*(?:of\s+)?(?:\w+\s+)?' + RAM_WORD + '|' + RAM_WORD + r'\s*[:：]?\s*' + SIZE
-                      + r'|(?:^|[+＋])\s*' + SIZE + r'\s*(?=$|[+＋（(])', re.I)
-MEMORY_SIZE = re.compile(SIZE + r'(?!\s*(?:SSD|NVMe|storage|硬盘|存储|disk|drive|VRAM|显存))', re.I)
+                      + r'|(?:^|[+＋])\s*' + SIZE + r'\s*(?=$|[+＋]|[（(](?!\s*(?:VRAM|显存)))', re.I)
+MEMORY_SIZE = re.compile(SIZE + r'(?!\s*(?:PCIe\s*|M\.2\s*)?(?:SSD|NVMe|storage|硬盘|存储|disk|drive|VRAM|显存))', re.I)
 UNIFIED = re.compile(r'Strix Halo|Ryzen AI Max|\bMac|MacBook|iPad|iPhone|\bM\d(?: (?:Pro|Max|Ultra))?\b')
 FIXED_MEMORY = re.compile(r'DGX Spark|GB10')
 NOT_STATED = ('未写', 'not stated')
 OMLX_PAGE = re.compile(r'https://omlx\.ai/benchmarks/performance/[0-9a-z]+')
-OMLX_VERSION = re.compile(r'oMLX v\d+(?:\.\d+)+(?:\.?(?:dev|rc|a|b|post)\d+)?(?![\w.])')
+OMLX_VERSION = re.compile(r'oMLX v\d+(?:\.\d+)+(?:[.-]?(?:dev|rc|a|b|post)\d+)?(?![\w-]|\.\w)')
 
 
 def states_ram(hw):
@@ -43,16 +43,16 @@ def problems(r):
     for f in ZH_FIELDS:
         v = r.get(f)
         if isinstance(v, str) and KANA.search(own_text(v)): out.append(('chinese_has_kana', f))
-    c, c_en = (r.get('concurrency') or '').strip(), (r.get('en') or {}).get('concurrency')
+    c, c_en = (r.get('concurrency') or '').strip(), ((r.get('en') or {}).get('concurrency') or '').strip()
     if not c: out.append(('concurrency_unset', 'write 未写 / not stated'))
-    elif (c == NOT_STATED[0]) != (isinstance(c_en, str) and c_en.lower() == NOT_STATED[1]):
+    elif (c == NOT_STATED[0]) != (c_en.lower() == NOT_STATED[1]):
         out.append(('concurrency_not_stated_mismatch', f'{c} / {c_en}'))
     hw = r.get('hardware') or ''
     if 'offload' in (r.get('tags') or []) and not states_ram(hw):
         out.append(('offload_without_ram_size', hw))
     if r.get('hardware_family') == 'Mac' and not MEMORY_SIZE.search(hw):
         out.append(('mac_without_memory_size', hw))
-    host = urlsplit(r.get('source_url') or '').hostname or ''
+    host = (urlsplit(r.get('source_url') or '').hostname or '').rstrip('.')
     if host == 'omlx.ai' or host.endswith('.omlx.ai'):
         if not OMLX_PAGE.fullmatch(r['source_url']): out.append(('omlx_not_a_benchmark_page', r['source_url']))
         for f in ('metric', 'metric_en'):
@@ -77,8 +77,13 @@ def load():
 
 def base_known(ref):
     """The known-violations list on git ref `ref`, or None when the file is not there yet."""
-    p = subprocess.run(['git', 'show', f'{ref}:data/known_violations.json'], cwd=ROOT, capture_output=True, text=True)
-    return json.loads(p.stdout)['rules'] if p.returncode == 0 else None
+    git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True)
+    if git('cat-file', '-e', f'{ref}^{{commit}}').returncode: sys.exit(f'data_rules: unknown git ref {ref}')
+    listed = git('ls-tree', '--name-only', ref, '--', 'data/known_violations.json')
+    if listed.returncode == 0 and not listed.stdout.strip(): return None
+    p = git('show', f'{ref}:data/known_violations.json')
+    if p.returncode == 0: return json.loads(p.stdout)['rules']
+    sys.exit(f'data_rules: cannot read data/known_violations.json at {ref}: {p.stderr.strip()}')
 
 
 def added(known, base):
