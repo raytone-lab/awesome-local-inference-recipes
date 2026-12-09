@@ -41,6 +41,14 @@ def parse_cell(s):
                     slash=float(m.group(3).replace(",", "")) if m.group(3) else None, unit=False)
     return None
 
+RANGE_SPAN = re.compile(r"(?<![\d.])\d[\d,]*(?:\.\d+)?\s*(?:[–\-~～〜]|to)\s*\d[\d,]*(?:\.\d+)?(?![\d.])")
+
+def range_endpoint_only(text, value):
+    """True when value appears in text, but only as an end of an a–b range."""
+    spans = [m.span() for m in RANGE_SPAN.finditer(text or "")]
+    hits = [m.span() for m in re.finditer(r"(?<![\d.])\d[\d,]*(?:\.\d+)?(?![\d.])", text or "") if float(m.group(0).replace(",", "")) == float(value)]
+    return bool(hits) and all(any(a <= x and y <= b for a, b in spans) for x, y in hits)
+
 def num(s):
     p = parse_cell(s); return p["v"] if p else None
 
@@ -273,7 +281,9 @@ def extract(model_id, text, include_nonconsumer=False, seen_rows=None):
         r["hw_class"] = hw_class(r["hardware"])
         r["excluded"] = (not include_nonconsumer) and r["hw_class"] in ("datacenter", "workstation")
         r["level"] = r.get("level") or "宣称"
-        r["dup_key"] = f"{(r['hardware'] or '').lower()}|{r['gen']}|{r['prefill']}|{(r['label'] or '')[:40].lower()}"
+        r["range_only"] = r["gen"] is not None and r.get("gen_hi") is not None
+        speed = f"range:{r['gen']}-{r['gen_hi']}" if r["range_only"] else r["gen"]
+        r["dup_key"] = f"{(r['hardware'] or '').lower()}|{speed}|{r['prefill']}|{(r['label'] or '')[:40].lower()}"
         r["duplicate"] = bool(seen_rows is not None and r["gen"] is not None and r["dup_key"] in seen_rows)
     caveats = list(dict.fromkeys(m.group(0) for m in CAVEAT.finditer(text)))
     flags = []
@@ -286,11 +296,14 @@ def extract(model_id, text, include_nonconsumer=False, seen_rows=None):
     kept = [r for r in rows if not r["excluded"] and not r["duplicate"]]
     gen_rows = [r for r in kept if r["gen"] is not None]
     rank = lambda r: (r["level"] == "转述", r["hw_class"] in ("datacenter", "workstation"), bool(r.get("peak_claim")))
-    primary = sorted(gen_rows, key=rank)[0] if gen_rows else None
-    if any("非通用" in f for f in flags): primary = None
+    head = sorted(gen_rows, key=rank)[0] if gen_rows else None
+    # A range is never a headline: if the top-ranked speed is a range, a human picks the value.
+    range_review = [r for r in sorted(gen_rows, key=rank) if r["range_only"]] if head and head["range_only"] else []
+    primary = head if head and not head["range_only"] else None
+    if any("非通用" in f for f in flags): primary, range_review = None, []
     conf = 0.2 + 0.3 * bool(primary) + 0.2 * bool(primary and primary["hardware"]) + 0.15 * from_tables + 0.15 * bool(primary and primary["quant"])
     conf = round(max(0.05, conf - 0.3 * len(flags) - 0.1 * bool(primary and primary.get("peak_claim"))), 2)
-    fp = hashlib.sha1(repr(sorted((r["hardware"] or "", r["gen"] or 0, r["prefill"] or 0) for r in rows)).encode()).hexdigest()[:12] if rows else None
+    fp = hashlib.sha1(repr(sorted((r["hardware"] or "", r["gen"] or 0, r["prefill"] or 0) + ((r["gen_hi"],) if r["range_only"] else ()) for r in rows)).encode()).hexdigest()[:12] if rows else None
     if seen_rows is not None: seen_rows.update(r["dup_key"] for r in rows if r["gen"] is not None)
-    return dict(rows=rows, primary=primary, context_tokens=ctx_tokens(text), caveats=caveats, flags=flags,
+    return dict(rows=rows, primary=primary, range_review=range_review, context_tokens=ctx_tokens(text), caveats=caveats, flags=flags,
                 confidence=conf, table_fingerprint=fp, declared_hardware=decl)

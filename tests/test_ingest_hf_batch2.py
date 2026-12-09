@@ -32,16 +32,20 @@ class Batch2(unittest.TestCase):
         p = run("FINAL-Bench_POCKET-35B-GGUF"); self.assertEqual(p["primary"]["gen"], 25.4); self.assertIn("M3 Pro", p["primary"]["hardware"])
         self.assertTrue(rows(p, "Xeon")[0]["excluded"])
     def test_slash_and_range(self):
-        e = run("Edge0_Edge0-35B-A3B-preview"); self.assertEqual((e["primary"]["gen"], e["primary"]["prefill"], e["primary"]["gen_hi"]), (14.9, 140, 17.7))
-        self.assertIn("Mac mini", e["primary"]["hardware"])
-        e = run("Edge0_Edge0-8B-A1B-preview"); self.assertEqual((e["primary"]["gen"], e["primary"]["prefill"]), (23.9, 1428))
+        # A range-only decode speed keeps both bounds but never becomes the headline; it goes to review.
+        e = run("Edge0_Edge0-35B-A3B-preview"); self.assertIsNone(e["primary"])
+        r = e["range_review"][0]; self.assertEqual((r["gen"], r["gen_hi"], r["prefill"], r["range_only"]), (14.9, 17.7, 140, True))
+        self.assertIn("Mac mini", r["hardware"])
+        e = run("Edge0_Edge0-8B-A1B-preview"); self.assertIsNone(e["primary"])
+        self.assertEqual((e["range_review"][0]["gen"], e["range_review"][0]["gen_hi"], e["range_review"][0]["prefill"]), (23.9, 25.3, 1428))
     def test_latency_and_aggregate(self):
         e = run("EschaLabs_Qwen3.6-35B-A3B-Escha-W2")
         self.assertEqual(e["primary"]["gen"], 283); self.assertNotIn(445, [r["gen"] for r in e["rows"]])
         self.assertEqual({r["hardware"]: r["gen"] for r in e["rows"][:5]}, {"RTX 5090": 283, "RTX 4090": 225, "RTX 5080": 212, "RTX 3090": 154, "RTX 5060 Ti": 128})
         self.assertEqual(rows(e, "RTX 4090", 225)[0]["aggregate"], 1321)
     def test_eval_table_skipped(self):
-        e = run("cloudyu_gpt-oss-120b-Fable-5-Distilled"); self.assertEqual(e["primary"]["gen"], 12)
+        e = run("cloudyu_gpt-oss-120b-Fable-5-Distilled"); self.assertIsNone(e["primary"])
+        self.assertEqual([(r["gen"], r["gen_hi"]) for r in e["range_review"]], [(12, 16)])
     def test_spec_on_off_pairs(self):
         e = run("meta-models_Muse-Glimmer-30B-GGUF")
         self.assertEqual([r["gen"] for r in rows(e, "5090")], [74.9, 233.4]); self.assertEqual(e["primary"]["gen"], 74.9)
