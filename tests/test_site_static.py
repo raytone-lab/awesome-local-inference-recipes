@@ -37,11 +37,11 @@ class SiteStatic(unittest.TestCase):
         self.assertEqual(self.archive_ids(''), [quote(i) for i in want])
         n = -(-len(want) // gen_site.PAGE_SIZE)
         self.assertEqual(len(list((R/'claimed').glob('*.html'))), n)
-        first = (R/'claimed/index.html').read_text(encoding='utf-8')
-        self.assertIn('href="page-2.html"', first)
+        last = f'page-{n}.html' if n > 1 else 'index.html'
+        if n > 1: self.assertIn('href="page-2.html"', (R/'claimed/index.html').read_text(encoding='utf-8'))
         for pre, hl in (('', 'en'), ('zh-CN/', 'zh-CN'), ('ja/', 'ja')):
-            s = (R/'claimed'/(pre + 'page-2.html')).read_text(encoding='utf-8')
-            self.assertIn(f'<link rel="canonical" href="{gen_site.PAGES}claimed/{pre}page-2.html">', s)
+            s = (R/'claimed'/(pre + last)).read_text(encoding='utf-8')
+            self.assertIn(f'<link rel="canonical" href="{gen_site.PAGES}claimed/{pre}{last}">', s)
             for h in ('en', 'zh-CN', 'ja', 'x-default'): self.assertIn(f'hreflang="{h}"', s)
             self.assertIn(f'<html lang="{hl}">', s)
     def test_archive_languages_stay_pure(self):
@@ -58,7 +58,7 @@ class SiteStatic(unittest.TestCase):
         for pre, lang in (('', 'en'), ('zh-CN', 'zh-CN'), ('ja', 'ja')):
             s = (R/'claimed'/pre/'index.html').read_text(encoding='utf-8')
             self.assertIn(f'explore.html?lang={lang}">', s, pre)  # the inline explorer link pins the language too
-            self.assertEqual(len(re.findall(r'explore\.html\?lang=' + lang + '&amp;id=|explore\.html\?lang=' + lang + '&id=', s)), gen_site.PAGE_SIZE, pre)
+            self.assertEqual(len(re.findall(r'explore\.html\?lang=' + lang + '&amp;id=|explore\.html\?lang=' + lang + '&id=', s)), min(gen_site.PAGE_SIZE, sum(r['source_level'] == '宣称' for r in self.D)), pre)
     def test_explore_links_to_archive_and_app_loads_full_json(self):
         s = (R/'explore.html').read_text(encoding='utf-8')
         self.assertIn('href="claimed/index.html"', s)
