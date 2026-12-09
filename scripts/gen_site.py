@@ -127,11 +127,15 @@ ARCH = {
                intro=lambda t: f'出典が主張にとどまるレシピ {t} 件：生データや再現手順がない、または未検証の投稿です。tok/s の高い順。<a href="{{up}}explore.html{{q}}">エクスプローラー</a>では絞り込み・比較ができ、他の出典レベルも含みます。数値は各出典のもので、本プロジェクトでは再計測していません。',
                page='ページ', prev='← 前へ', next='次へ →', selfrep='（自己申告）', pager='ページ'),
 }
+SIMPLIFIED_ONLY = re.compile('[处没时质请级现测异这发后书车场实验线结据较进选项节满够务动应个们对为与并还单只]')
+def ja_archive_metric(r):
+    m = ja_met(r)  # ja_text leaves some rows partly Chinese; show the English metric (marked) instead of mixed text
+    return gen_readme.mark_ja_en(met_en(r) or '') if SIMPLIFIED_ONLY.search(m) else m
 def arch_name(pre, n): return f'claimed/{pre}' + ('index.html' if n == 1 else f'page-{n}.html')
 def archive_row(r, lang, up):
-    q = f'?lang={lang}&id={quote(r["id"])}' if lang != 'en' else f'?id={quote(r["id"])}'
+    q = f'?lang={lang}&id={quote(r["id"])}'
     if lang == 'zh-CN': f = lambda k: r.get(k) or ''; met = r.get('metric') or ''
-    else: f = lambda k: fen(r, k) or ''; met = met_en(r) or '' if lang == 'en' else ja_met(r)
+    else: f = lambda k: fen(r, k) or ''; met = met_en(r) or '' if lang == 'en' else ja_archive_metric(r)
     tok = '' if r.get('tok_s') is None else f"{r['tok_s']:g}"
     sr = ARCH[lang]['selfrep'] if selfrep(r) else ''
     return (f'<tr><td><a href="{up}explore.html{q}">{e(r["id"])}</a></td><td>{e(f("model"))}</td><td>{e(f("quant"))}</td><td>{e(r["engine"])}</td>'
@@ -140,7 +144,7 @@ def archive_row(r, lang, up):
 def archive():
     rows = trust_order([r for r in D if r['source_level'] == ARCHIVE_LEVEL])
     pages = [rows[i:i + PAGE_SIZE] for i in range(0, len(rows), PAGE_SIZE)]
-    total = len(pages); urls = []
+    total = len(pages); urls = []; written = set()
     for lang, pre, _, hl in LANGS:
         depth = 1 + (1 if pre else 0); up = '../' * depth; A = ARCH[lang]
         q = '' if lang == 'en' else f'?lang={lang}'
@@ -154,8 +158,10 @@ def archive():
                     + '\n'.join(archive_row(r, lang, up) for r in chunk) + f'\n</tbody></table></div>{pager}')
             canon = PAGES + arch_name(pre, n)
             alts = [(h, PAGES + arch_name(PRE[h], n)) for h in ORDER] + [('x-default', PAGES + arch_name('', n))]
-            write(R/arch_name(pre, n), shell(A['title'](n, total), A['h1'], canon, body, depth, hl, alts))
+            write(R/arch_name(pre, n), shell(A['title'](n, total), A['h1'], canon, body, depth, hl, alts)); written.add(R/arch_name(pre, n))
             if n == 1: urls.append(canon)
+    for old in (R/'claimed').rglob('*.html'):
+        if old not in written: old.unlink()  # a shrinking row count must not leave stale pages behind
     return urls
 
 def guides():

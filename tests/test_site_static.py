@@ -50,6 +50,14 @@ class SiteStatic(unittest.TestCase):
                 s = re.sub(r'<head>.*?</head>', '', p.read_text(encoding='utf-8'), flags=re.S)
                 s = re.sub(r'<td><a href="[^"]*" rel="nofollow[^>]*>.*?</a></td>', '', s)
                 self.assertIsNone(re.search(bad, s), p.relative_to(R))
+    def test_ja_archive_has_no_simplified_chinese_and_en_links_pin_language(self):
+        import gen_site
+        for p in (R/'claimed/ja').glob('*.html'):
+            s = re.sub(r'<head>.*?</head>', '', p.read_text(encoding='utf-8'), flags=re.S)
+            self.assertIsNone(gen_site.SIMPLIFIED_ONLY.search(s), p.relative_to(R))
+        for pre, lang in (('', 'en'), ('zh-CN', 'zh-CN'), ('ja', 'ja')):
+            s = (R/'claimed'/pre/'index.html').read_text(encoding='utf-8')
+            self.assertEqual(len(re.findall(r'explore\.html\?lang=' + lang + '&amp;id=|explore\.html\?lang=' + lang + '&id=', s)), gen_site.PAGE_SIZE, pre)
     def test_explore_links_to_archive_and_app_loads_full_json(self):
         s = (R/'explore.html').read_text(encoding='utf-8')
         self.assertIn('href="claimed/index.html"', s)
