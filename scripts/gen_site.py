@@ -143,11 +143,11 @@ def archive_row(r, lang, up):
             f'<td><a href="{e(safe_url(r["source_url"]))}" rel="nofollow noopener">{LVL[lang][r["source_level"]]}{sr}</a></td><td>{e(r.get("date") or "")}</td></tr>')
 def archive():
     rows = trust_order([r for r in D if r['source_level'] == ARCHIVE_LEVEL])
-    pages = [rows[i:i + PAGE_SIZE] for i in range(0, len(rows), PAGE_SIZE)]
+    pages = [rows[i:i + PAGE_SIZE] for i in range(0, len(rows), PAGE_SIZE)] or [[]]  # explore.html always links to the first page
     total = len(pages); urls = []; written = set()
     for lang, pre, _, hl in LANGS:
         depth = 1 + (1 if pre else 0); up = '../' * depth; A = ARCH[lang]
-        q = '' if lang == 'en' else f'?lang={lang}'
+        q = f'?lang={lang}'
         for n, chunk in enumerate(pages, 1):
             href = lambda k: ('index.html' if k == 1 else f'page-{k}.html')
             nav = [f'<a href="{href(n-1)}">{A["prev"]}</a>' if n > 1 else '', f'<a href="{href(n+1)}">{A["next"]}</a>' if n < total else '']

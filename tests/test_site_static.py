@@ -57,6 +57,7 @@ class SiteStatic(unittest.TestCase):
             self.assertIsNone(gen_site.SIMPLIFIED_ONLY.search(s), p.relative_to(R))
         for pre, lang in (('', 'en'), ('zh-CN', 'zh-CN'), ('ja', 'ja')):
             s = (R/'claimed'/pre/'index.html').read_text(encoding='utf-8')
+            self.assertIn(f'explore.html?lang={lang}">', s, pre)  # the inline explorer link pins the language too
             self.assertEqual(len(re.findall(r'explore\.html\?lang=' + lang + '&amp;id=|explore\.html\?lang=' + lang + '&id=', s)), gen_site.PAGE_SIZE, pre)
     def test_explore_links_to_archive_and_app_loads_full_json(self):
         s = (R/'explore.html').read_text(encoding='utf-8')
