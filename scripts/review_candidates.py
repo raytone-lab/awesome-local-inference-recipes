@@ -7,7 +7,7 @@
 from pathlib import Path
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hf_extract import range_endpoint_only
+from hf_extract import stated_as_point
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECIPES = f"{ROOT}/data/recipes.json"
 FIELDS = ["id","category","model","quant","engine","hardware","hardware_family","hardware_cost_text","hardware_cost_usd","metric","tok_s","concurrency","context","launch_command","source_url","source_note","source_level","date"]
@@ -41,9 +41,9 @@ def main():
             if k in ("tok_s", "hardware_cost_usd") and isinstance(v, str): v = float(v)
             rec[k] = v
         if not rec["hardware"] or not rec["tok_s"]: sys.exit("hardware 和 tok_s 必填，未写入")
-        if c.get("range_only") or any(r.get("gen_hi") is not None and r.get("gen") == rec["tok_s"] for r in c.get("rows", [])):
+        if c.get("range_only") or any(r.get("gen_hi") is not None and rec["tok_s"] in (r.get("gen"), r.get("gen_hi")) for r in c.get("rows", [])):
             quote = input("来源只给区间。引用来源中同一负载、同一口径的单值原文（留空则不写入）: ").strip()
-            if not quote or str(rec["tok_s"]).rstrip("0").rstrip(".") not in quote or range_endpoint_only(quote, rec["tok_s"]):
+            if not stated_as_point(quote, rec["tok_s"]):
                 sys.exit("tok_s 必须是原文里单独给出的值，不能取区间端点，未写入")
             rec["source_note"] = "; ".join(filter(None, [rec.get("source_note"), "原文: " + quote]))
         recipes = json.load(open(RECIPES))

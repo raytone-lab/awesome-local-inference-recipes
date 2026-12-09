@@ -12,7 +12,7 @@ SKIP_COL = re.compile(r"J/tok|latency|TTFT|TPOT|\bms\b|vs off|speedup|\bvs\b|rat
 BASE_COL = re.compile(r"\b(FP16|BF16|F16|fp16)\b|\b[48]-bit\b|original|reference|\bref\b|baseline\b(?!.*(spec|no-?spec))", re.I)
 VARIANT = re.compile(r"\bon\b|\boff\b|with|without|\bno\b|MTP|spec|helper|draft|DFlash|baseline|autoregressive|new text|code|cold|warm", re.I)
 SKIP_TABLE = re.compile(r"\bverdict\b|\btask\b.*\b(pass|verdict|kw)|arrival rate|TTFT p\d|TPOT p\d|\|\s*ID\s*\|", re.I)
-UNIT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:[–\-~]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?)\s*)?(?:tok/s|t/s|tokens?/s(?:ec)?|tokens per second)", re.I)
+UNIT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:(?:[–\-~—～〜]|\bto\b)\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?)\s*)?(?:tok/s|t/s|tokens?/s(?:ec)?|tokens per second)", re.I)
 DECL = re.compile(r"(measured (?:on|with)|hardware:|machine:|gpu0:|tested on|on (?:one|an?|my|our|the same|two) |decode speed on|benchmarked on|## measured)", re.I)
 THIRD = re.compile(r"their numbers|not ours|community (?:user|benchmark|tester)|'s numbers|reported by|— by [A-Z]|benchmark(?:ed)? by", re.I)
 CAVEAT = re.compile(r"(pending re-?measurement|not a specification|thermally limited|separate measurements|not the same run|our numbers on our box|earlier .{0,20}build|estimates? rather than|not a benchmark|up to \**\d[\d,.]*\**\s*(?:tok|t/s|tokens))", re.I)
@@ -41,13 +41,24 @@ def parse_cell(s):
                     slash=float(m.group(3).replace(",", "")) if m.group(3) else None, unit=False)
     return None
 
-RANGE_SPAN = re.compile(r"(?<![\d.])\d[\d,]*(?:\.\d+)?\s*(?:[–\-~～〜]|to)\s*\d[\d,]*(?:\.\d+)?(?![\d.])")
+NUMBER = r"(?<![\d.])\d[\d,]*(?:\.\d+)?(?!\.?\d)"
+SPEED_UNIT = r"(?:\s*(?:tok/s|t/s|tokens?/s(?:ec)?))?"
+RANGE_SPAN = re.compile(NUMBER + SPEED_UNIT + r"\s*(?:[–\-~—～〜]|\bto\b)\s*" + NUMBER)
+NOT_SPEED = re.compile(r"\s*(?:GB|GiB|MB|MiB|TB|[KkMB]\b|bits?\b|bpw\b|%|W\b)")
+
+def _speed_hits(text, value):
+    text = text or ""
+    return [m.span() for m in re.finditer(NUMBER, text)
+            if float(m.group(0).replace(",", "")) == float(value) and not NOT_SPEED.match(text, m.end())]
+
+def stated_as_point(text, value):
+    """True when text gives value as a number of its own, not only as an end of an a–b range."""
+    spans = [m.span() for m in RANGE_SPAN.finditer(text or "")]
+    return any(not any(a <= x and y <= b for a, b in spans) for x, y in _speed_hits(text, value))
 
 def range_endpoint_only(text, value):
     """True when value appears in text, but only as an end of an a–b range."""
-    spans = [m.span() for m in RANGE_SPAN.finditer(text or "")]
-    hits = [m.span() for m in re.finditer(r"(?<![\d.])\d[\d,]*(?:\.\d+)?(?![\d.])", text or "") if float(m.group(0).replace(",", "")) == float(value)]
-    return bool(hits) and all(any(a <= x and y <= b for a, b in spans) for x, y in hits)
+    return bool(_speed_hits(text, value)) and not stated_as_point(text, value)
 
 def num(s):
     p = parse_cell(s); return p["v"] if p else None
