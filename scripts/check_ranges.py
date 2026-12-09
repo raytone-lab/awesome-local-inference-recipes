@@ -6,7 +6,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHRASE = re.compile(r"取(?:[\u4e00-\u9fff0-9A-Za-z ]{0,12})?(?:下限|低值|下端)|低值\s*[\d.]*\s*作主值")
 DATE = re.compile(r"(?<!\d)(?:(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])(?:-(?:0?[1-9]|[12]\d|3[01]))?|\d{1,2}月\d{1,2}日|(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])/\d{2,4}|\d{1,2}:\d{2}(?::\d{2})?|(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01])(?=\s*(?:[（(]?UTC|那|补|当天|日)))(?!\d)")
-RANGE = re.compile(r"(?<![A-Za-z\d.])(\d[\d,]*(?:\.\d+)?)(?:\s*(?:tok/s|t/s|tokens?/s))?\s*(?:[–\-~—～〜]|\bto\b)\s*(\d[\d,]*(?:\.\d+)?)(?!\.?\d)")
+RANGE = re.compile(r"(?<![A-Za-z\d.])(\d[\d,]*(?:\.\d+)?)(?:\s*(?:tok/s|t/s|tokens?/s(?:ec)?|tokens? per second))?\s*(?:[–\-~—～〜]|\bto\b)\s*(\d[\d,]*(?:\.\d+)?)(?!\.?\d)", re.I)
 # Rows a human checked against the source: the headline is a single value for the recorded workload.
 REVIEWED = {
     "x-121": "55–57 is ordinary mixed requests; the headline has its own evidence",

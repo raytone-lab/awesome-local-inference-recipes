@@ -12,8 +12,10 @@ class RangeEndpoint(unittest.TestCase):
         self.assertFalse(range_endpoint_only("lifetime 42.39 tok/s (40.0–49.8 sustained)", 42.39))
         self.assertFalse(range_endpoint_only("decode 12 tok/s", 12))
         self.assertFalse(range_endpoint_only("2026-10-14: 10 tok/s", 10))
-        for t in ("50 to 60 tok/s", "50 — 60 tok/s", "50 tok/s to 60 tok/s", "decode 40–49.", "40–49 tok/s on a 40 GB GPU"):
-            self.assertTrue(range_endpoint_only(t, 40 if "40" in t else 50), t)
+        for t in ("50 to 60 tok/s", "50 — 60 tok/s", "50 tok/s to 60 tok/s", "decode 40–49.", "40–49 tok/s on a 40 gb GPU",
+                  "50 TOK/S to 60 TOK/S", "50 tokens per second to 60 tokens per second"):
+            for v in ((40, 49) if "40" in t else (50, 60)): self.assertTrue(range_endpoint_only(t, v), (t, v))
+        self.assertTrue(stated_as_point("a 16B model at 16 tok/s", 16))
         self.assertFalse(stated_as_point("150 tok/s", 50))
         self.assertTrue(stated_as_point("median 79.5 tok/s (69.9–84.3)", 79.5))
 
@@ -26,7 +28,7 @@ class Extract(unittest.TestCase):
         e = extract("a/b", self.CARD.format("50.2–58.0 tok/s"))
         self.assertIsNone(e["primary"]); self.assertEqual((e["range_review"][0]["gen"], e["range_review"][0]["gen_hi"]), (50.2, 58.0))
     def test_range_words_parse_as_range(self):
-        for t in ("50 to 60 tok/s", "50 — 60 tok/s", "50～60 tok/s"):
+        for t in ("50 to 60 tok/s", "50 — 60 tok/s", "50～60 tok/s", "50 tok/s to 60 tok/s", "50 to 60"):
             self.assertEqual((parse_cell(t)["v"], parse_cell(t)["hi"]), (50, 60), t)
         self.assertIsNone(extract("a/b", self.CARD.format("50 to 60 tok/s"))["primary"])
     def test_range_key_differs_from_point(self):
@@ -44,8 +46,8 @@ class CheckRanges(unittest.TestCase):
             row("e", 50, "50 tok/s; 60–70 on code"), row("f", 10, "2026-10-14–2026-10-20 测 10 tok/s"),
             row("x-121", 55, "55–57"), row("g", None, "1–2"), row("h", 49, "40–49 tok/s"), row("i", 1200, "1200-1400 tok/s"),
             row("j", 140, "读入冷/热 113/140"), row("k", 27, "页面模型名 qwen3.8-27b-8bit，解码 27"),
-            row("l", 30, "首发 – 11-29 UTC+8，11-30 补抓；解码 30")])}
-        self.assertEqual(got, {"a", "b", "c", "d", "h", "i"})
+            row("l", 30, "首发 – 11-29 UTC+8，11-30 补抓；解码 30"), row("m", 60, "50 Tokens per second to 60 tokens per second")])}
+        self.assertEqual(got, {"a", "b", "c", "d", "h", "i", "m"})
     def test_runs_on_data(self):
         import contextlib, io
         with contextlib.redirect_stdout(io.StringIO()) as out: check_ranges.main()

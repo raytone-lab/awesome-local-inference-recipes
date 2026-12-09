@@ -12,7 +12,9 @@ SKIP_COL = re.compile(r"J/tok|latency|TTFT|TPOT|\bms\b|vs off|speedup|\bvs\b|rat
 BASE_COL = re.compile(r"\b(FP16|BF16|F16|fp16)\b|\b[48]-bit\b|original|reference|\bref\b|baseline\b(?!.*(spec|no-?spec))", re.I)
 VARIANT = re.compile(r"\bon\b|\boff\b|with|without|\bno\b|MTP|spec|helper|draft|DFlash|baseline|autoregressive|new text|code|cold|warm", re.I)
 SKIP_TABLE = re.compile(r"\bverdict\b|\btask\b.*\b(pass|verdict|kw)|arrival rate|TTFT p\d|TPOT p\d|\|\s*ID\s*\|", re.I)
-UNIT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:(?:[–\-~—～〜]|\bto\b)\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?)\s*)?(?:tok/s|t/s|tokens?/s(?:ec)?|tokens per second)", re.I)
+SPEED_UNITS = r"(?:tok/s|t/s|tokens?/s(?:ec)?|tokens? per second)"
+RANGE_SEP = r"(?:[–\-~—～〜]|\bto\b)"
+UNIT = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:\s*" + SPEED_UNITS + r")?\s*(?:" + RANGE_SEP + r"\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?)\s*)?" + SPEED_UNITS, re.I)
 DECL = re.compile(r"(measured (?:on|with)|hardware:|machine:|gpu0:|tested on|on (?:one|an?|my|our|the same|two) |decode speed on|benchmarked on|## measured)", re.I)
 THIRD = re.compile(r"their numbers|not ours|community (?:user|benchmark|tester)|'s numbers|reported by|— by [A-Z]|benchmark(?:ed)? by", re.I)
 CAVEAT = re.compile(r"(pending re-?measurement|not a specification|thermally limited|separate measurements|not the same run|our numbers on our box|earlier .{0,20}build|estimates? rather than|not a benchmark|up to \**\d[\d,.]*\**\s*(?:tok|t/s|tokens))", re.I)
@@ -35,16 +37,15 @@ def parse_cell(s):
         b = float(m.group(2).replace(",", "")) if m.group(2) else None
         c = float(m.group(3).replace(",", "")) if m.group(3) else None
         return dict(v=a, hi=b, slash=c, unit=True)
-    m = re.match(r"^~?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:[–\-]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:\(.*\))?\s*(?:mean.*|,.*)?$", s)
+    m = re.match(r"^~?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:" + RANGE_SEP + r"\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:\(.*\))?\s*(?:mean.*|,.*)?$", s)
     if m:
         return dict(v=float(m.group(1).replace(",", "")), hi=float(m.group(2).replace(",", "")) if m.group(2) else None,
                     slash=float(m.group(3).replace(",", "")) if m.group(3) else None, unit=False)
     return None
 
 NUMBER = r"(?<![\d.])\d[\d,]*(?:\.\d+)?(?!\.?\d)"
-SPEED_UNIT = r"(?:\s*(?:tok/s|t/s|tokens?/s(?:ec)?))?"
-RANGE_SPAN = re.compile(NUMBER + SPEED_UNIT + r"\s*(?:[–\-~—～〜]|\bto\b)\s*" + NUMBER)
-NOT_SPEED = re.compile(r"\s*(?:GB|GiB|MB|MiB|TB|[KkMB]\b|bits?\b|bpw\b|%|W\b)")
+RANGE_SPAN = re.compile(NUMBER + r"(?:\s*" + SPEED_UNITS + r")?\s*" + RANGE_SEP + r"\s*" + NUMBER, re.I)
+NOT_SPEED = re.compile(r"\s*(?:[GMT]i?B\b|[KMB]\b|bits?\b|bpw\b|%|W\b)", re.I)
 
 def _speed_hits(text, value):
     text = text or ""
