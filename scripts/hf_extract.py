@@ -12,7 +12,9 @@ SKIP_COL = re.compile(r"J/tok|latency|TTFT|TPOT|\bms\b|vs off|speedup|\bvs\b|rat
 BASE_COL = re.compile(r"\b(FP16|BF16|F16|fp16)\b|\b[48]-bit\b|original|reference|\bref\b|baseline\b(?!.*(spec|no-?spec))", re.I)
 VARIANT = re.compile(r"\bon\b|\boff\b|with|without|\bno\b|MTP|spec|helper|draft|DFlash|baseline|autoregressive|new text|code|cold|warm", re.I)
 SKIP_TABLE = re.compile(r"\bverdict\b|\btask\b.*\b(pass|verdict|kw)|arrival rate|TTFT p\d|TPOT p\d|\|\s*ID\s*\|", re.I)
-UNIT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:[–\-~]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?)\s*)?(?:tok/s|t/s|tokens?/s(?:ec)?|tokens per second)", re.I)
+SPEED_UNITS = r"(?:tok/s|t/s|tokens?/s(?:ec)?|tokens? per second)"
+RANGE_SEP = r"(?:[–\-~—～〜]|\bto\b)"
+UNIT = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:\s*" + SPEED_UNITS + r")?\s*(?:" + RANGE_SEP + r"\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?)\s*)?" + SPEED_UNITS, re.I)
 DECL = re.compile(r"(measured (?:on|with)|hardware:|machine:|gpu0:|tested on|on (?:one|an?|my|our|the same|two) |decode speed on|benchmarked on|## measured)", re.I)
 THIRD = re.compile(r"their numbers|not ours|community (?:user|benchmark|tester)|'s numbers|reported by|— by [A-Z]|benchmark(?:ed)? by", re.I)
 CAVEAT = re.compile(r"(pending re-?measurement|not a specification|thermally limited|separate measurements|not the same run|our numbers on our box|earlier .{0,20}build|estimates? rather than|not a benchmark|up to \**\d[\d,.]*\**\s*(?:tok|t/s|tokens))", re.I)
@@ -23,10 +25,16 @@ SUMMARY_ROW = re.compile(r"(?i)mean|average|avg|median")
 PARAGRAPH_OR_LIST_ITEM = re.compile(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)")
 SEP = re.compile(r"^\s*\|[\s:\-|]+\|\s*$")
 
+UNIT_FIRST = re.compile(r"(\d)\s*" + SPEED_UNITS + r"(\s*" + RANGE_SEP + r"\s*\d[\d,]*(?:\.\d+)?)(?![\d.])(?!\s*" + SPEED_UNITS + ")", re.I)
+
+def unit_last(s):
+    """'50 tok/s to 60' -> '50 to 60 tok/s', so a range whose unit comes first still parses as a range."""
+    return UNIT_FIRST.sub(r"\1\2 tok/s", s)
+
 def clean(s): return re.sub(r"\[\^[^\]]*\]|[`*¹²³⁴]|\\", "", s).strip()
 
 def parse_cell(s):
-    s = clean(s)
+    s = unit_last(clean(s))
     if not s or s in ("—", "-", "–"): return None
     s = re.sub(r"^(?:prose|text|chat|general)\s+(?=\d)", "", s, flags=re.I)
     m = UNIT.search(s)
@@ -35,11 +43,29 @@ def parse_cell(s):
         b = float(m.group(2).replace(",", "")) if m.group(2) else None
         c = float(m.group(3).replace(",", "")) if m.group(3) else None
         return dict(v=a, hi=b, slash=c, unit=True)
-    m = re.match(r"^~?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:[–\-]\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:\(.*\))?\s*(?:mean.*|,.*)?$", s)
+    m = re.match(r"^~?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:" + RANGE_SEP + r"\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:\(.*\))?\s*(?:mean.*|,.*)?$", s, re.I)
     if m:
         return dict(v=float(m.group(1).replace(",", "")), hi=float(m.group(2).replace(",", "")) if m.group(2) else None,
                     slash=float(m.group(3).replace(",", "")) if m.group(3) else None, unit=False)
     return None
+
+NUMBER = r"(?<![\d.])\d[\d,]*(?:\.\d+)?(?!\.?\d)"
+RANGE_SPAN = re.compile(NUMBER + r"(?:\s*" + SPEED_UNITS + r")?\s*" + RANGE_SEP + r"\s*" + NUMBER, re.I)
+NOT_SPEED = re.compile(r"\s*(?:[GMT]i?B\b|[KMB]\b|bits?\b|bpw\b|%|W\b)", re.I)
+
+def _speed_hits(text, value):
+    text = text or ""
+    return [m.span() for m in re.finditer(NUMBER, text)
+            if float(m.group(0).replace(",", "")) == float(value) and not NOT_SPEED.match(text, m.end())]
+
+def stated_as_point(text, value):
+    """True when text gives value as a number of its own, not only as an end of an a–b range."""
+    spans = [m.span() for m in RANGE_SPAN.finditer(text or "")]
+    return any(not any(a <= x and y <= b for a, b in spans) for x, y in _speed_hits(text, value))
+
+def range_endpoint_only(text, value):
+    """True when value appears in text, but only as an end of an a–b range."""
+    return bool(_speed_hits(text, value)) and not stated_as_point(text, value)
 
 def num(s):
     p = parse_cell(s); return p["v"] if p else None
@@ -236,6 +262,7 @@ def sentence_speeds(text, model_id=None):
         if para.strip().startswith("|"): continue
         flat = re.sub(r"\s*\n\s*", " ", para)
         for s in re.split(r"(?<=[.;])\s+(?=[A-Z(\[*`])", flat):
+            orig, s = s, unit_last(s)
             hms = list(HW.finditer(s)); ums = list(UNIT.finditer(s))
             if not hms or not ums: continue
             links = re.findall(r"huggingface\.co/([\w.\-]+/[\w.\-]+)", s)
@@ -252,7 +279,7 @@ def sentence_speeds(text, model_id=None):
                             gen=float(u.group(1).replace(",", "")), gen_hi=float(u.group(2).replace(",", "")) if u.group(2) else None,
                             prefill=None, aggregate=None, peak=None, variant=None, context_tokens=None,
                             peak_claim=bool(re.search(r"up to\s*\**\s*$", s[:u.start()][-12:], re.I)),
-                            level="转述" if THIRD.search(s) else None, raw=s.strip()[:300]))
+                            level="转述" if THIRD.search(s) else None, raw=orig.strip()[:300]))
     return out
 
 def extract(model_id, text, include_nonconsumer=False, seen_rows=None):
@@ -273,7 +300,9 @@ def extract(model_id, text, include_nonconsumer=False, seen_rows=None):
         r["hw_class"] = hw_class(r["hardware"])
         r["excluded"] = (not include_nonconsumer) and r["hw_class"] in ("datacenter", "workstation")
         r["level"] = r.get("level") or "宣称"
-        r["dup_key"] = f"{(r['hardware'] or '').lower()}|{r['gen']}|{r['prefill']}|{(r['label'] or '')[:40].lower()}"
+        r["range_only"] = r["gen"] is not None and r.get("gen_hi") is not None
+        speed = f"range:{r['gen']}-{r['gen_hi']}" if r["range_only"] else r["gen"]
+        r["dup_key"] = f"{(r['hardware'] or '').lower()}|{speed}|{r['prefill']}|{(r['label'] or '')[:40].lower()}"
         r["duplicate"] = bool(seen_rows is not None and r["gen"] is not None and r["dup_key"] in seen_rows)
     caveats = list(dict.fromkeys(m.group(0) for m in CAVEAT.finditer(text)))
     flags = []
@@ -286,11 +315,14 @@ def extract(model_id, text, include_nonconsumer=False, seen_rows=None):
     kept = [r for r in rows if not r["excluded"] and not r["duplicate"]]
     gen_rows = [r for r in kept if r["gen"] is not None]
     rank = lambda r: (r["level"] == "转述", r["hw_class"] in ("datacenter", "workstation"), bool(r.get("peak_claim")))
-    primary = sorted(gen_rows, key=rank)[0] if gen_rows else None
-    if any("非通用" in f for f in flags): primary = None
+    head = sorted(gen_rows, key=rank)[0] if gen_rows else None
+    # A range is never a headline: if the top-ranked speed is a range, a human picks the value.
+    range_review = [r for r in sorted(gen_rows, key=rank) if r["range_only"]] if head and head["range_only"] else []
+    primary = head if head and not head["range_only"] else None
+    if any("非通用" in f for f in flags): primary, range_review = None, []
     conf = 0.2 + 0.3 * bool(primary) + 0.2 * bool(primary and primary["hardware"]) + 0.15 * from_tables + 0.15 * bool(primary and primary["quant"])
     conf = round(max(0.05, conf - 0.3 * len(flags) - 0.1 * bool(primary and primary.get("peak_claim"))), 2)
-    fp = hashlib.sha1(repr(sorted((r["hardware"] or "", r["gen"] or 0, r["prefill"] or 0) for r in rows)).encode()).hexdigest()[:12] if rows else None
+    fp = hashlib.sha1(repr(sorted((r["hardware"] or "", r["gen"] or 0, r["prefill"] or 0) + ((r["gen_hi"],) if r["range_only"] else ()) for r in rows)).encode()).hexdigest()[:12] if rows else None
     if seen_rows is not None: seen_rows.update(r["dup_key"] for r in rows if r["gen"] is not None)
-    return dict(rows=rows, primary=primary, context_tokens=ctx_tokens(text), caveats=caveats, flags=flags,
+    return dict(rows=rows, primary=primary, range_review=range_review, context_tokens=ctx_tokens(text), caveats=caveats, flags=flags,
                 confidence=conf, table_fingerprint=fp, declared_hardware=decl)

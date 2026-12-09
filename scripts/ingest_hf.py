@@ -90,22 +90,24 @@ def main():
         x = extract(mid, card, include_nonconsumer=a.include_nonconsumer, seen_rows=seen_rows)
         if not x["rows"]: filtered["no_speed"] += 1; continue
         if any("非通用" in f for f in x["flags"]): filtered["noise"].append({"id": mid, "reason": x["flags"][0]}); continue
-        if not x["primary"]:
+        if not x["primary"] and not x["range_review"]:
             if all(r.get("duplicate") for r in x["rows"] if r["gen"] is not None): filtered["dup_table"].append({"id": mid, "same_as": "行级重复"}); continue
             filtered["only_nonconsumer"].append(mid); continue
         fp = x["table_fingerprint"]
         if fp in seen_fp:
             filtered["dup_table"].append({"id": mid, "same_as": seen_fp[fp]}); continue
         seen_fp[fp] = mid
-        p = x["primary"]; kept = [r for r in x["rows"] if not r["excluded"]]
-        need = [k for k, v in {"hardware": p["hardware"], "quant": p["quant"], "context": x["context_tokens"]}.items() if not v]
+        p = x["primary"] or x["range_review"][0]; kept = [r for r in x["rows"] if not r["excluded"]]
+        range_only = not x["primary"]
+        need = ["单值解码速度（来源只给区间）"] if range_only else []
+        need += [k for k, v in {"hardware": p["hardware"], "quant": p["quant"], "context": x["context_tokens"]}.items() if not v]
         need += ["engine 版本", "launch_command", "concurrency", "hardware_cost_usd"]
         name = mid.split("/")[-1]
         cands.append({
             "id": f"hf-{mid.replace('/', '--')}", "category": "text", "model": re.sub(r"(?i)[-_](gguf|mlx.*)$", "", name),
             "quant": p["quant"], "engine": ", ".join(uniq(ENG, card)) or None, "engine_canonical": canon(", ".join(uniq(ENG, card))) if uniq(ENG, card) else "Unspecified", "hardware": p["hardware"],
-            "metric": f"生成 {p['gen']} tok/s" + (f"；读入 {p['prefill']} tok/s" if p["prefill"] else ""),
-            "tok_s": p["gen"], "context_tokens": p.get("context_tokens") or x["context_tokens"], "source_url": url, "source_level": p.get("level", "宣称"),
+            "metric": (f"生成 {p['gen']}–{p['gen_hi']} tok/s（仅区间）" if range_only else f"生成 {p['gen']} tok/s") + (f"；读入 {p['prefill']} tok/s" if p["prefill"] else ""),
+            "tok_s": None if range_only else p["gen"], "range_only": range_only, "context_tokens": p.get("context_tokens") or x["context_tokens"], "source_url": url, "source_level": p.get("level", "宣称"),
             "concurrency": (f"聚合 {p['aggregate']} tok/s" if p.get("aggregate") else None), "peak_claim": p.get("peak_claim"),
             "date": (m.get("createdAt") or "")[:10] or None, "model_url": url, "downloads": m.get("downloads"), "likes": m.get("likes"),
             "rows": kept, "excluded_rows": [r for r in x["rows"] if r["excluded"]], "caveats": x["caveats"], "flags": x["flags"],

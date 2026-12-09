@@ -6,6 +6,7 @@ import json, os, sys, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import prices as sourced_prices
+from hf_extract import range_endpoint_only
 LEGACY_MODEL = {"hf-prism-ml--Ternary-Bonsai-2-27B-gguf": "Ternary Bonsai 2 27B", "hf-prism-ml--Bonsai-27B-mlx-1bit": "Bonsai 27B 1-bit",
                 "hf-cdiamond--Qwen3.8-27B-iMatrix-NVFP4-MTP-GGUF": "Qwen3.8-27B"}
 def fam(hw):
@@ -30,6 +31,8 @@ def main():
         for i, y in enumerate(x["recipes"], 1):
             rid = f"hf-{slug}-{i}"
             if rid in ids: continue
+            if range_endpoint_only(y["quote"], y["gen_tok_s"]):
+                sys.exit(f"{rid}: gen_tok_s {y['gen_tok_s']} 在原文中只是区间端点，未写入（区间不能作主值）")
             hw = y["hardware"]; ct, cu = sourced_prices.cost_for_hardware(hw)
             notes = "; ".join(filter(None, ["HF 模型卡（" + ("卡内转载第三方数据" if y.get("level") == "转述" else "作者自报") + "）",
                     x.get("note_all"), y.get("note"), *(x.get("caveats") or []), "原文: " + y["quote"]]))
