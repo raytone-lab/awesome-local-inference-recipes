@@ -62,6 +62,15 @@ class TestTags(unittest.TestCase):
         self.assertIn('MTP', t)
         t = T.tags(rec(model='Qwen3.8-Flash-Next', quant='官方 NVFP4 · TP=2', engine='capy-flash', hardware='2× RTX 5070 Ti 16GB'))
         self.assertIn('multi-GPU', t)
+    def test_offload_ignores_earlier_runs(self):
+        # x-476: the whole model sits on the 16GB card; only an earlier Q5_K_M run spilled into system RAM.
+        m = 'UD-Q3_K_XL 全部放在 16GB 卡上。解码 46 作主值；之前 Q5_K_M 约一半权重放系统内存是 13.5。没有逐次原始数据，记为宣称。'
+        self.assertNotIn('offload', T.tags(rec(model='Qwen3.8-27B', quant='UD-Q3_K_XL', hardware='RTX 5060 Ti 16GB', metric=m)))
+        self.assertNotIn('offload', T.tags(rec(model='Qwen3.8-27B', quant='Q4', metric='解码 40。Compared with the earlier run that used offload, faster.')))
+        # The current run's own offload still counts, also when another clause mentions an earlier run.
+        self.assertIn('offload', T.tags(rec(model='Qwen3.8-27B', quant='Q4', metric='解码 40；卸载：专家放在主机内存。此前是宣称。')))
+        self.assertIn('offload', T.tags(rec(model='Qwen3.8-27B', quant='Q4', hardware='RTX 3060 12GB；部分专家放在系统内存', metric='此前是宣称，按规则 8 升级。')))
+        self.assertIn('offload', T.tags(rec(model='Qwen3.8-27B', quant='Q4', metric='解码 12，约一半权重放系统内存；之前全放显存是 30。')))
     def test_no_dense_on_image(self):
         self.assertNotIn('dense', T.tags(rec(category='image', model='Qwen-Image 2.1（7B）', engine='ComfyUI')))
     def test_data_is_up_to_date(self):
