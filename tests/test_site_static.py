@@ -6,11 +6,65 @@ class SiteStatic(unittest.TestCase):
     def setUp(self):
         self.D = json.loads((R/'data/recipes.json').read_text(encoding='utf-8'))
         self.sm = (R/'sitemap.xml').read_text(encoding='utf-8')
-    def test_explore_fallback_has_every_row(self):
+    def archive_ids(self, pre=''):
+        ids = []
+        key = lambda p: 1 if p.name == 'index.html' else int(re.search(r'\d+', p.name).group(0))
+        for p in sorted((R/'claimed'/pre).glob('*.html'), key=key):
+            ids += re.findall(r'<tr><td><a href="[^"]*[?&]id=([^"]+)">', p.read_text(encoding='utf-8'))
+        return ids
+    def test_explore_fallback_keeps_only_trusted_rows(self):
         s = (R/'explore.html').read_text(encoding='utf-8')
         import gen_site
         block = s[s.index(gen_site.STATIC_ROWS_START):s.index(gen_site.STATIC_ROWS_END)]
-        self.assertEqual(len(re.findall(r'<tr data-id=', block)), len(self.D))
+        got = re.findall(r'<tr data-id="([^"]+)"', block)
+        want = [r['id'] for r in gen_site.trust_order([r for r in self.D if r['source_level'] != '宣称'])]
+        self.assertEqual(got, want)  # same rows, trust-first then tok/s descending, ids as the tie-break
+        self.assertLess(len(s), 1_000_000)
+    def test_archive_plus_fallback_cover_every_row_once_per_language(self):
+        s = (R/'explore.html').read_text(encoding='utf-8')
+        fallback = re.findall(r'<tr data-id="([^"]+)"', s)
+        claimed = [r['id'] for r in self.D if r['source_level'] == '宣称']
+        from urllib.parse import quote
+        for pre in ('', 'zh-CN', 'ja'):
+            ids = self.archive_ids(pre)
+            self.assertEqual(len(ids), len(set(ids)), pre)
+            self.assertEqual(sorted(ids), sorted(quote(i) for i in claimed), pre)
+        self.assertEqual(sorted(fallback + claimed), sorted(r['id'] for r in self.D))
+    def test_archive_order_is_deterministic_and_paginated(self):
+        import gen_site
+        want = [r['id'] for r in gen_site.trust_order([r for r in self.D if r['source_level'] == '宣称'])]
+        from urllib.parse import quote
+        self.assertEqual(self.archive_ids(''), [quote(i) for i in want])
+        n = -(-len(want) // gen_site.PAGE_SIZE)
+        self.assertEqual(len(list((R/'claimed').glob('*.html'))), n)
+        last = f'page-{n}.html' if n > 1 else 'index.html'
+        if n > 1: self.assertIn('href="page-2.html"', (R/'claimed/index.html').read_text(encoding='utf-8'))
+        for pre, hl in (('', 'en'), ('zh-CN/', 'zh-CN'), ('ja/', 'ja')):
+            s = (R/'claimed'/(pre + last)).read_text(encoding='utf-8')
+            self.assertIn(f'<link rel="canonical" href="{gen_site.PAGES}claimed/{pre}{last}">', s)
+            for h in ('en', 'zh-CN', 'ja', 'x-default'): self.assertIn(f'hreflang="{h}"', s)
+            self.assertIn(f'<html lang="{hl}">', s)
+    def test_archive_languages_stay_pure(self):
+        for pre, bad in (('', r'[\u3040-\u30ff\u4e00-\u9fff]'), ('zh-CN', r'[\u3040-\u30ff]|并发')):
+            for p in (R/'claimed'/pre).glob('*.html'):
+                s = re.sub(r'<head>.*?</head>', '', p.read_text(encoding='utf-8'), flags=re.S)
+                s = re.sub(r'<td><a href="[^"]*" rel="nofollow[^>]*>.*?</a></td>', '', s)
+                self.assertIsNone(re.search(bad, s), p.relative_to(R))
+    def test_ja_archive_has_no_simplified_chinese_and_en_links_pin_language(self):
+        import gen_site
+        for p in (R/'claimed/ja').glob('*.html'):
+            s = re.sub(r'<head>.*?</head>', '', p.read_text(encoding='utf-8'), flags=re.S)
+            self.assertIsNone(gen_site.SIMPLIFIED_ONLY.search(s), p.relative_to(R))
+        for pre, lang in (('', 'en'), ('zh-CN', 'zh-CN'), ('ja', 'ja')):
+            s = (R/'claimed'/pre/'index.html').read_text(encoding='utf-8')
+            self.assertIn(f'explore.html?lang={lang}">', s, pre)  # the inline explorer link pins the language too
+            self.assertEqual(len(re.findall(r'explore\.html\?lang=' + lang + '&amp;id=|explore\.html\?lang=' + lang + '&id=', s)), min(gen_site.PAGE_SIZE, sum(r['source_level'] == '宣称' for r in self.D)), pre)
+    def test_explore_links_to_archive_and_app_loads_full_json(self):
+        s = (R/'explore.html').read_text(encoding='utf-8')
+        self.assertIn('href="claimed/index.html"', s)
+        app = (R/'app.js').read_text(encoding='utf-8')
+        self.assertIn("fetch('data/recipes.json')", app)  # ?id= and ?cmp= resolve from the full data, not from the static rows
+        self.assertIn("D.some(r=>r.id==id)", app)
     def test_sitemap_lists_only_indexable_existing_pages(self):
         base = 'https://raytone-lab.github.io/awesome-local-inference-recipes/'
         for u in re.findall(r'<loc>([^<]+)</loc>', self.sm):

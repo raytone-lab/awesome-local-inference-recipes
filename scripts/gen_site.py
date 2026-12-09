@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static, crawlable parts of the Pages site (no JS needed to read them). Source of truth: data/recipes.json + recipes/*.md.
-- explore.html: full static fallback table
+- explore.html: static fallback table of the 实测/官方/转述 rows (the explorer itself loads data/recipes.json)
+- claimed/{,zh-CN/,ja/}: paginated static archive of the 宣称 rows, linked from explore.html
 - guides/<id>.html (+ zh-CN/ ja/): recipe guides from recipes/*.md; matching index.html per language; self-canonical + hreflang
 - hw|model/{,zh-CN/,ja/}<slug>.html: landing pages
 - sitemap.xml
@@ -42,12 +43,15 @@ def row(r):
     return (f'<tr data-id="{e(r["id"])}"><td></td><td>{e(fen(r, "model"))}</td><td>{e(fen(r, "quant") or "")}</td><td>{e(r["engine"])}</td>'
             f'<td>{e(fen(r, "hardware"))}</td><td class="n">{tok}</td><td>{e(met)}</td><td class="n">{cost}</td><td class="n">{cpt}</td>'
             f'<td>{e(fen(r, "context") or "")}</td><td><a href="{e(r["source_url"])}" rel="nofollow noopener">{LV.get(r["source_level"], e(r["source_level"]))}{" (self-reported)" if selfrep(r) else ""}</a> {e(r.get("date") or "")}</td></tr>')
+TRUST = {'实测': 0, '官方': 0, '转述': 1, '宣称': 2}  # same default order as the explorer: trust level first, then tok/s descending
+def trust_order(rows): return sorted(rows, key=lambda r: (TRUST.get(r['source_level'], 9), -(r.get('tok_s') or 0), r['id']))
+ARCHIVE_LEVEL = '宣称'  # rows of this level are served by the static archive, not by the explore.html fallback
+PAGE_SIZE = 500
 def explore(links):
     p = R/'explore.html'; s = p.read_text(encoding='utf-8')
-    TRUST = {'实测': 0, '官方': 0, '转述': 1, '宣称': 2}  # same default order as the explorer: trust level first, then tok/s descending
-    rows = '\n'.join(row(r) for r in sorted(D, key=lambda r: (TRUST.get(r['source_level'], 9), -(r.get('tok_s') or 0), r['id'])))
+    rows = '\n'.join(row(r) for r in trust_order([r for r in D if r['source_level'] != ARCHIVE_LEVEL]))
     s = re.sub(r'<tbody id="tb">.*?</tbody>', lambda m: f'<tbody id="tb">{STATIC_ROWS_START}\n{rows}\n{STATIC_ROWS_END}</tbody>', s, flags=re.S)
-    nav = '<nav class="static-links" aria-label="Browse" data-i18n-al="nav_browse"><a href="guides/index.html" data-i18n="nav_guides">Guides &amp; hardware / model pages</a></nav>'
+    nav = '<nav class="static-links" aria-label="Browse" data-i18n-al="nav_browse"><a href="guides/index.html" data-i18n="nav_guides">Guides &amp; hardware / model pages</a> · <a href="claimed/index.html" data-i18n="nav_claimed">Archive of Claimed-level rows (static pages)</a></nav>'
     blk = f'<!--static:links-->{nav}<!--/static:links-->'
     if '<!--static:links-->' in s: s = re.sub(r'<!--static:links-->.*?<!--/static:links-->', lambda m: blk, s, flags=re.S)
     else: s = s.replace('<div class="more" id="morew"', blk + '\n<div class="more" id="morew"', 1)
@@ -108,6 +112,57 @@ def shell(title, desc, canon, body, depth, lang='en', alts=None, noindex=False):
 {body}
 </main><footer class="site-ft"><div class="ft-in">{CHROME[lang][2]} {ASOF} · <a href="{REPO}">GitHub</a> · {CHROME[lang][4]}</div></footer></body></html>
 '''
+
+ARCH = {
+    'en': dict(title=lambda n, c: f'Claimed-level recipes, page {n} of {c}' if n > 1 else f'Claimed-level recipes (archive, {c} pages)',
+               h1='Claimed-level recipes', th=('ID', 'Model', 'Quant', 'Engine', 'Hardware', 'tok/s', 'Metric', 'Source', 'Date'),
+               intro=lambda t: f'{t} recipes whose source is a claim: no raw data or reproduction details, or an unverified post. Sorted by tok/s, highest first. The <a href="{{up}}explore.html{{q}}">explorer</a> has filters, comparison and every other source level. Numbers come from each source; this project did not measure them again.',
+               page='Page', prev='← Previous', next='Next →', selfrep=' (self-reported)', pager='Pages'),
+    'zh-CN': dict(title=lambda n, c: f'宣称等级配方，第 {n} / {c} 页' if n > 1 else f'宣称等级配方（归档，共 {c} 页）',
+                  h1='宣称等级配方', th=('ID', '模型', '量化', '引擎', '硬件', 'tok/s', '指标', '来源', '日期'),
+                  intro=lambda t: f'共 {t} 条来源为宣称的配方：没有原始数据或复现细节，或是未核实的帖子。按 tok/s 从高到低排序。<a href="{{up}}explore.html{{q}}">配方库</a>可筛选、对比，并含其他来源等级。数字来自各条来源，本项目未复测。',
+                  page='页', prev='← 上一页', next='下一页 →', selfrep='（自称）', pager='页码'),
+    'ja': dict(title=lambda n, c: f'主張レベルのレシピ {n} / {c} ページ' if n > 1 else f'主張レベルのレシピ（アーカイブ、全 {c} ページ）',
+               h1='主張レベルのレシピ', th=('ID', 'モデル', '量子化', 'エンジン', 'ハードウェア', 'tok/s', '指標', '出典', '日付'),
+               intro=lambda t: f'出典が主張にとどまるレシピ {t} 件：生データや再現手順がない、または未検証の投稿です。tok/s の高い順。<a href="{{up}}explore.html{{q}}">エクスプローラー</a>では絞り込み・比較ができ、他の出典レベルも含みます。数値は各出典のもので、本プロジェクトでは再計測していません。',
+               page='ページ', prev='← 前へ', next='次へ →', selfrep='（自己申告）', pager='ページ'),
+}
+SIMPLIFIED_ONLY = re.compile('[处没时质请级现测异这发后书车场实验线结据较进选项节满够务动应个们对为与并还单只]')
+def ja_archive_metric(r):
+    m = ja_met(r)  # ja_text leaves some rows partly Chinese; show the English metric (marked) instead of mixed text
+    return gen_readme.mark_ja_en(met_en(r) or '') if SIMPLIFIED_ONLY.search(m) else m
+def arch_name(pre, n): return f'claimed/{pre}' + ('index.html' if n == 1 else f'page-{n}.html')
+def archive_row(r, lang, up):
+    q = f'?lang={lang}&id={quote(r["id"])}'
+    if lang == 'zh-CN': f = lambda k: r.get(k) or ''; met = r.get('metric') or ''
+    else: f = lambda k: fen(r, k) or ''; met = met_en(r) or '' if lang == 'en' else ja_archive_metric(r)
+    tok = '' if r.get('tok_s') is None else f"{r['tok_s']:g}"
+    sr = ARCH[lang]['selfrep'] if selfrep(r) else ''
+    return (f'<tr><td><a href="{up}explore.html{q}">{e(r["id"])}</a></td><td>{e(f("model"))}</td><td>{e(f("quant"))}</td><td>{e(r["engine"])}</td>'
+            f'<td>{e(f("hardware"))}</td><td class="n">{tok}</td><td>{e(met)}</td>'
+            f'<td><a href="{e(safe_url(r["source_url"]))}" rel="nofollow noopener">{LVL[lang][r["source_level"]]}{sr}</a></td><td>{e(r.get("date") or "")}</td></tr>')
+def archive():
+    rows = trust_order([r for r in D if r['source_level'] == ARCHIVE_LEVEL])
+    pages = [rows[i:i + PAGE_SIZE] for i in range(0, len(rows), PAGE_SIZE)] or [[]]  # explore.html always links to the first page
+    total = len(pages); urls = []; written = set()
+    for lang, pre, _, hl in LANGS:
+        depth = 1 + (1 if pre else 0); up = '../' * depth; A = ARCH[lang]
+        q = f'?lang={lang}'
+        for n, chunk in enumerate(pages, 1):
+            href = lambda k: ('index.html' if k == 1 else f'page-{k}.html')
+            nav = [f'<a href="{href(n-1)}">{A["prev"]}</a>' if n > 1 else '', f'<a href="{href(n+1)}">{A["next"]}</a>' if n < total else '']
+            nums = ' '.join(f'<b>{k}</b>' if k == n else f'<a href="{href(k)}">{k}</a>' for k in range(1, total + 1))
+            pager = f'<nav class="static-links" aria-label="{A["pager"]}">{" · ".join(x for x in nav if x)}<p>{A["page"]}: {nums}</p></nav>'
+            body = (f'<h1>{A["h1"]}</h1><p>{A["intro"](f"{len(rows):,}").replace("{up}", up).replace("{q}", q)}</p>{pager}'
+                    f'<div class="tw"><table><thead><tr>{"".join(f"<th>{h}</th>" for h in A["th"])}</tr></thead><tbody>\n'
+                    + '\n'.join(archive_row(r, lang, up) for r in chunk) + f'\n</tbody></table></div>{pager}')
+            canon = PAGES + arch_name(pre, n)
+            alts = [(h, PAGES + arch_name(PRE[h], n)) for h in ORDER] + [('x-default', PAGES + arch_name('', n))]
+            write(R/arch_name(pre, n), shell(A['title'](n, total), A['h1'], canon, body, depth, hl, alts)); written.add(R/arch_name(pre, n))
+            if n == 1: urls.append(canon)
+    for old in (R/'claimed').rglob('*.html'):
+        if old not in written: old.unlink()  # a shrinking row count must not leave stale pages behind
+    return urls
 
 def guides():
     ids = sorted({p.name.split('.')[0] for p in (R/'recipes').glob('*.md') if not p.name.startswith('README')})
@@ -359,8 +414,9 @@ def main():
         write(R/'guides'/f'{PRE[lang]}index.html', shell(meta['title'], meta['desc'], canon, body, depth, lang, idx_alts))
         idx_urls.append(canon)
     explore(None)
+    arch_urls = archive()
     land_urls = [u for *_, noidx, _n, all_c in pages if not noidx for u in all_c]
-    urls = [PAGES, PAGES+'explore.html', PAGES+'speed.html', PAGES+'submit.html'] + idx_urls + gurls + land_urls
+    urls = [PAGES, PAGES+'explore.html', PAGES+'speed.html', PAGES+'submit.html'] + idx_urls + arch_urls + gurls + land_urls
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f'<url><loc>{e(u)}</loc><lastmod>{ASOF}</lastmod></url>' for u in urls]
     sm.append('</urlset>')
