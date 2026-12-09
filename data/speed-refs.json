@@ -156,19 +156,19 @@
     ]
   },
   "mtp": {
-    "note": "Speculative/MTP burst model: each verify step emits 1 + accepted draft tokens (draft depth 3, per-token acceptance 0.75). Depth 3 as in x-034/x-035; acceptance 70–81% reported in text-120.",
+    "note": "Speculative/MTP burst model: each verify step emits 1 + accepted draft tokens (draft depth 3, per-token acceptance 0.75). Depth 3 as in x-034/x-035; draft acceptance 78% reported in x-037.",
     "depth": 3,
     "accept": 0.75,
     "ids": [
       "x-034",
-      "text-120"
+      "x-037"
     ]
   },
   "i18n": {
     "zh-CN": {
       "cloud": "Artificial Analysis 的输出速度中位数（P50，过去 72 小时，默认 10k 输入负载，按 o200k_base 计 token），2026-10-14 抓取。输出速度从首个 token 之后开始计，不含推理/首 token 时间。Agent 工具（Cursor、Claude Code、Codex 等）的输出速度取决于它们调用的模型/服务商；没有找到独立的按工具测速，因此不单列。",
       "prefill": "实测的提示处理（预填充）速度，引自 data/recipes.json 的 source_note；首 token 时间 ≈ 提示 token 数 / 预填充 tok/s。",
-      "mtp": "投机/MTP 突发模型：每个验证步输出 1 个 token 加上被接受的草稿 token（草稿深度 3，单 token 接受率 0.75）。深度 3 同 x-034/x-035；text-120 报告的接受率为 70–81%。",
+      "mtp": "投机/MTP 突发模型：每个验证步输出 1 个 token 加上被接受的草稿 token（草稿深度 3，单 token 接受率 0.75）。深度 3 同 x-034/x-035；x-037 报告的草稿接受率为 78%。",
       "what": {
         "silent": "估算值 = IReST 朗读 × 1.30（Brysbaert 英文默读/朗读比 238/183）；没有找到可比的中文默读荟萃分析",
         "aloud": "中文朗读，IReST（成人 n=25，10 篇文本）"
@@ -177,7 +177,7 @@
     "ja": {
       "cloud": "Artificial Analysis の出力速度の中央値（P50、直近 72 時間、既定の 10k 入力ワークロード、o200k_base でトークン計数）、2026-10-14 取得。出力速度は最初のトークン以降を測るため、推論・TTFT は含みません。エージェントツール（Cursor、Claude Code、Codex など）の速度は呼び出すモデル／プロバイダー次第で、ツール単位の独立した計測は見つからなかったため掲載していません。",
       "prefill": "data/recipes.json の source_note に記載された実測のプロンプト処理（プリフィル）速度。TTFT ≈ プロンプトのトークン数 / プリフィル tok/s。",
-      "mtp": "投機的デコード／MTP のバーストモデル：各検証ステップで 1 トークン＋採用されたドラフトトークンを出力（ドラフト深さ 3、トークンごとの採用率 0.75）。深さ 3 は x-034/x-035 と同じ。採用率 70〜81% は text-120 の報告値。",
+      "mtp": "投機的デコード／MTP のバーストモデル：各検証ステップで 1 トークン＋採用されたドラフトトークンを出力（ドラフト深さ 3、トークンごとの採用率 0.75）。深さ 3 は x-034/x-035 と同じ。ドラフト採用率 78% は x-037 の報告値。",
       "what": {
         "silent": "推定値 = IReST 音読 × 1.30（Brysbaert による英語の黙読／音読比 238/183）",
         "aloud": "日本語の音読、IReST（成人 n=36、10 テキスト）"
