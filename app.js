@@ -114,7 +114,6 @@ function chart(L){LAST=L;const P=L.filter(r=>r.tok_s&&r.hardware_cost_usd&&r.cat
   d.onmouseenter=e=>{tip.textContent=d.dataset.tip;tip.classList.add('on')};d.onmousemove=e=>{tip.style.left=Math.min(innerWidth-290,e.clientX+12)+'px';tip.style.top=(e.clientY+14)+'px'};d.onmouseleave=()=>tip.classList.remove('on')});}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if($('viz').open)chart(LAST)},150)});
 
-// ---- dialogs (detail drawer, compare panel, mobile filter sheet) ----
 // RET = where focus returns when the layer closes; BACK = id whose Details was opened from the compare panel (closing the drawer goes back there)
 let RET=null,BACK=null;
 function showLayer(el,focus,keep){if(!keep)RET=document.activeElement;el.classList.add('open');$('mask').classList.add('open');document.body.style.overflow='hidden';(focus||el).focus()}
@@ -140,7 +139,6 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){hideAll();return}if(
  const F=[...d.querySelectorAll(FOC)].filter(x=>x.getClientRects().length);if(!F.length)return;const a=F[0],z=F[F.length-1],c=document.activeElement;
  if(!d.contains(c)){e.preventDefault();(e.shiftKey?z:a).focus()}else if(e.shiftKey&&c==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&c==z){e.preventDefault();a.focus()}});
 
-// ---- mobile filter sheet ----
 // the filter panel is inline on desktop and only becomes a modal sheet while opened on mobile
 function openFilters(){const f=$('filters');f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');$('fbtn').setAttribute('aria-expanded','true');showLayer(f,$('fclose'))}
 function closeFilters(silent){const f=$('filters');if(!f.classList.contains('open'))return;f.classList.remove('open');f.removeAttribute('role');f.removeAttribute('aria-modal');$('fbtn').setAttribute('aria-expanded','false');if(!silent){$('mask').classList.remove('open');document.body.style.overflow='';$('fbtn').focus()}}
@@ -174,7 +172,6 @@ ${row(T('d_date'),r=>v(r.date))}${row(T('d_tags'),r=>r.tags.map(t=>`<span class=
 $('ccopy').onclick=()=>{const u=location.href,done=()=>{$('ccopy').textContent=T('cmp_copied');setTimeout(()=>$('ccopy').textContent=T('cmp_copy'),1600)};
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(done).catch(()=>{prompt(T('cmp_copy'),u)})};
 
-// ---- "What can my machine run?" picker ----
 const PK={fam:'',mem:0,max:0,mea:true};
 function initPicker(){const fams=['',...new Set(D.map(r=>r.hardware_family))];
  $('pk_fam').innerHTML=fams.map(f=>`<button type="button" class="chip" data-f="${esc(f)}" aria-pressed="false">${f?esc(TF(f)):T('pk_any')}</button>`).join('');

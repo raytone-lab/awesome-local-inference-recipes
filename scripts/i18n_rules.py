@@ -25,9 +25,7 @@ def bare_en_terms(s):
     return out
 
 
-# Fields that hold Chinese prose. engine_raw and launch_command keep the source's own wording.
-# engine_note is derived from engine_raw by normalize_engines.py and keeps the source's own wording,
-# same as engine_raw and launch_command, so it is not in this list.
+# Fields that hold Chinese prose. engine_raw, engine_note and launch_command keep the source's own wording.
 ZH_FIELDS = ('metric', 'source_note', 'quant', 'hardware', 'hardware_cost_text', 'context', 'concurrency', 'model')
 QUOTE = re.compile(r'原文[:：]')
 URL_FULLSTOP = re.compile(r'(?:https?://|(?<![\w.@/-])(?:[a-z0-9-]+\.)+[a-z]{2,}/)[\x21-\x7e]*。', re.I)
