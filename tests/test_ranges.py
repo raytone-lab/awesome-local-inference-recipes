@@ -28,7 +28,7 @@ class Extract(unittest.TestCase):
         e = extract("a/b", self.CARD.format("50.2–58.0 tok/s"))
         self.assertIsNone(e["primary"]); self.assertEqual((e["range_review"][0]["gen"], e["range_review"][0]["gen_hi"]), (50.2, 58.0))
     def test_range_words_parse_as_range(self):
-        for t in ("50 to 60 tok/s", "50 — 60 tok/s", "50～60 tok/s", "50 tok/s to 60 tok/s", "50 to 60"):
+        for t in ("50 to 60 tok/s", "50 — 60 tok/s", "50～60 tok/s", "50 tok/s to 60 tok/s", "50 to 60", "50 TO 60", "50 tok/s to 60"):
             self.assertEqual((parse_cell(t)["v"], parse_cell(t)["hi"]), (50, 60), t)
         self.assertIsNone(extract("a/b", self.CARD.format("50 to 60 tok/s"))["primary"])
     def test_range_key_differs_from_point(self):

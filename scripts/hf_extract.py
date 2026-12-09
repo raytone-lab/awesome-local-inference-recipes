@@ -25,10 +25,16 @@ SUMMARY_ROW = re.compile(r"(?i)mean|average|avg|median")
 PARAGRAPH_OR_LIST_ITEM = re.compile(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)")
 SEP = re.compile(r"^\s*\|[\s:\-|]+\|\s*$")
 
+UNIT_FIRST = re.compile(r"(\d)\s*" + SPEED_UNITS + r"(\s*" + RANGE_SEP + r"\s*\d[\d,]*(?:\.\d+)?)(?![\d.])(?!\s*" + SPEED_UNITS + ")", re.I)
+
+def unit_last(s):
+    """'50 tok/s to 60' -> '50 to 60 tok/s', so a range whose unit comes first still parses as a range."""
+    return UNIT_FIRST.sub(r"\1\2 tok/s", s)
+
 def clean(s): return re.sub(r"\[\^[^\]]*\]|[`*¹²³⁴]|\\", "", s).strip()
 
 def parse_cell(s):
-    s = clean(s)
+    s = unit_last(clean(s))
     if not s or s in ("—", "-", "–"): return None
     s = re.sub(r"^(?:prose|text|chat|general)\s+(?=\d)", "", s, flags=re.I)
     m = UNIT.search(s)
@@ -37,7 +43,7 @@ def parse_cell(s):
         b = float(m.group(2).replace(",", "")) if m.group(2) else None
         c = float(m.group(3).replace(",", "")) if m.group(3) else None
         return dict(v=a, hi=b, slash=c, unit=True)
-    m = re.match(r"^~?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:" + RANGE_SEP + r"\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:\(.*\))?\s*(?:mean.*|,.*)?$", s)
+    m = re.match(r"^~?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:" + RANGE_SEP + r"\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:/\s*(\d[\d,]*(?:\.\d+)?))?\s*(?:\(.*\))?\s*(?:mean.*|,.*)?$", s, re.I)
     if m:
         return dict(v=float(m.group(1).replace(",", "")), hi=float(m.group(2).replace(",", "")) if m.group(2) else None,
                     slash=float(m.group(3).replace(",", "")) if m.group(3) else None, unit=False)
@@ -256,6 +262,7 @@ def sentence_speeds(text, model_id=None):
         if para.strip().startswith("|"): continue
         flat = re.sub(r"\s*\n\s*", " ", para)
         for s in re.split(r"(?<=[.;])\s+(?=[A-Z(\[*`])", flat):
+            orig, s = s, unit_last(s)
             hms = list(HW.finditer(s)); ums = list(UNIT.finditer(s))
             if not hms or not ums: continue
             links = re.findall(r"huggingface\.co/([\w.\-]+/[\w.\-]+)", s)
@@ -272,7 +279,7 @@ def sentence_speeds(text, model_id=None):
                             gen=float(u.group(1).replace(",", "")), gen_hi=float(u.group(2).replace(",", "")) if u.group(2) else None,
                             prefill=None, aggregate=None, peak=None, variant=None, context_tokens=None,
                             peak_claim=bool(re.search(r"up to\s*\**\s*$", s[:u.start()][-12:], re.I)),
-                            level="转述" if THIRD.search(s) else None, raw=s.strip()[:300]))
+                            level="转述" if THIRD.search(s) else None, raw=orig.strip()[:300]))
     return out
 
 def extract(model_id, text, include_nonconsumer=False, seen_rows=None):
