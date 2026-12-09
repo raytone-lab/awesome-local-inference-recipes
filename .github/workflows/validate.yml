@@ -29,6 +29,8 @@ jobs:
           else
             python3 scripts/data_rules.py
           fi
+      - name: Range-only headlines (warning only)
+        run: python3 scripts/check_ranges.py
       - run: python3 -m unittest discover tests
       - name: No TODO/HACK/FIXME/keep-in-sync markers in code
         run: |
