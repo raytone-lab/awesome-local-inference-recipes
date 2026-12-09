@@ -47579,8 +47579,7 @@
     },
     "model_family": "Inkling",
     "tags": [
-      "3bit",
-      "offload"
+      "3bit"
     ],
     "source_id": "src-2220363c2e"
   },
