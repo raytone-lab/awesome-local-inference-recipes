@@ -58,6 +58,10 @@ def ctx_k(s):
     for n, u in re.findall(r'(\d+(?:\.\d+)?)\s*([KkMm])\b', s):
         best = max(best, float(n) * (1000 if u in 'Mm' else 1))
     return best
+# A metric clause that opens with an earlier or comparison run describes another setup, not this row.
+OTHER_RUN = re.compile(r'^\s*(?:之前|此前|先前|以前|上次|早先|对照|对比|相比|earlier|previously|before that|compared)', re.I)
+def current_run(metric):
+    return ''.join(c for c in re.split(r'(?<=[。；;])', metric) if not OTHER_RUN.match(c))
 def tags(r):
     mq = ' '.join(filter(None, [r['model'], r.get('quant')]))
     # Caveat notes about other builds/regressions must not drive speculative/MTP tags.
@@ -80,7 +84,7 @@ def tags(r):
     if re.search(SPEC, allf, re.I): t.append('speculative')
     if re.search(r'MTP', allf, re.I): t.append('MTP')
     if re.search(MULTI, (r.get('hardware') or '') + ' ' + (r.get('quant') or ''), re.I): t.append('multi-GPU')
-    off = ' '.join(filter(None, [mq, r.get('hardware'), r.get('metric')]))
+    off = ' '.join(filter(None, [mq, r.get('hardware'), current_run(r.get('metric') or '')]))
     if re.search(r'卸载|offload|NVMe|SSD(?! ?前缀)|闪存|流式读取|放内存|系统内存|RAM 卸载', off, re.I) or re.search(r'流式|stream', mq, re.I): t.append('offload')
     if r['category'] != 'text' and re.search(r'Turbo|蒸馏|distill|\b[1-8]\s*步', mq, re.I): t.append('few-step')
     if re.search(r'Abliterated|去拒答', r['model'], re.I): t.append('abliterated')
